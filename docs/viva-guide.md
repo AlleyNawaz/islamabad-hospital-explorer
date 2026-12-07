@@ -18,7 +18,7 @@ Instead of memorizing line numbers, trace ONE user action from start to finish t
 
 ### HTML5, CSS3, and Responsive Design
 
-1. **Why use semantic HTML5 elements (`header`, `nav`, `main`, `aside`, `footer`, `dialog`) instead of plain `<div>` tags?**
+1. **Why use semantic HTML5 elements (`header`, `nav`, `main`, `aside`, `section`, `dialog`) instead of plain `<div>` tags?**
    Semantic landmarks give screen readers, keyboard users, and developers clear page structure (`index.html`), improve accessibility, and allow native `<dialog>` modal Escape-key dismissal without extra libraries.
 
 2. **How does the layout adapt from desktop to mobile?**

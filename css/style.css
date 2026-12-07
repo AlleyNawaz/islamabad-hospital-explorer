@@ -6,22 +6,22 @@
 
 :root {
   /* Core brand and ink palette (WCAG AA verified >= 4.5:1) */
-  --color-header-bg: #123A36;
+  --color-header-bg: #0B2825;
   --color-header-ink: #FFFFFF;
-  --color-header-sub: #D6ECE9;
-  --color-primary: #076D60;
-  --color-primary-hover: #05584D;
-  --color-primary-active: #04463D;
-  --color-accent: #087F70;
+  --color-header-sub: #C8E3DF;
+  --color-primary: #0A6B5E;
+  --color-primary-hover: #08574C;
+  --color-primary-active: #06453D;
+  --color-accent: #0A7B6C;
 
   /* Neutrals */
-  --color-ink: #172B35;
-  --color-muted: #455A64;
+  --color-ink: #13252E;
+  --color-muted: #4A5E68;
   --color-surface: #FFFFFF;
-  --color-canvas: #F4F7F7;
-  --color-surface-subtle: #EDF2F2;
-  --color-border: #DCE5E5;
-  --color-border-strong: #B6C7C7;
+  --color-canvas: #F5F8F8;
+  --color-surface-subtle: #EDF3F3;
+  --color-border: #E1EAEA;
+  --color-border-strong: #C2D1D1;
 
   /* Hospital ownership category encoding (paired with distinct marker shapes) */
   --cat-public-fg: #065F54;
@@ -66,8 +66,8 @@
   --radius-lg: 8px;
 
   /* Elevation: reserved for floating map overlays and dialogs only */
-  --shadow-overlay: 0 2px 8px rgba(18, 58, 54, 0.14);
-  --shadow-dialog: 0 12px 32px rgba(18, 58, 54, 0.24);
+  --shadow-overlay: 0 2px 10px rgba(11, 40, 37, 0.12), 0 1px 2px rgba(11, 40, 37, 0.08);
+  --shadow-dialog: 0 16px 40px rgba(11, 40, 37, 0.24);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -153,8 +153,9 @@ select:disabled,
 .app-header {
   background-color: var(--color-header-bg);
   color: var(--color-header-ink);
-  border-bottom: 1px solid #0C2926;
-  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid #071C19;
+  min-height: 56px;
+  padding: 10px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -164,21 +165,33 @@ select:disabled,
 
 .header-brand {
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 16px;
+  background-color: rgba(255, 255, 255, 0.24);
+  flex: 0 0 1px;
 }
 
 .brand-subtitle {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--color-header-sub);
-  line-height: 1.3;
+  line-height: 1.2;
 }
 
 .header-nav {
@@ -189,25 +202,25 @@ select:disabled,
 }
 
 .nav-action-btn {
-  min-height: 38px;
-  padding: 6px var(--space-3);
+  min-height: 36px;
+  padding: 5px 12px;
   font-family: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--color-header-ink);
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius-md);
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .nav-action-btn:hover {
-  background-color: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.48);
 }
 
 .nav-action-btn:active {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.22);
 }
 
 .nav-action-btn:focus-visible {
@@ -236,12 +249,12 @@ select:disabled,
   border-radius: var(--radius-sm);
 }
 
-/* Main workspace split: 350px sidebar + dominant map canvas */
+/* Main workspace split: 364px sidebar + full-bleed map canvas */
 .workspace {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);
+  grid-template-columns: 364px minmax(0, 1fr);
   background-color: var(--color-canvas);
 }
 
@@ -253,12 +266,27 @@ select:disabled,
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border-radius: 3px;
 }
 
 .control-band,
 .filter-band,
 .directory-band {
-  padding: var(--space-4);
+  padding: 16px 18px;
 }
 
 .control-band,
@@ -952,16 +980,55 @@ select:disabled,
   margin: 0;
 }
 
+/* Bespoke Leaflet control chrome matching the dashboard design system */
+.leaflet-bar {
+  border: 1px solid var(--color-border-strong) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-overlay) !important;
+  overflow: hidden;
+}
+
+.leaflet-bar a {
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+  color: var(--color-ink) !important;
+  background-color: var(--color-surface) !important;
+  border-bottom-color: var(--color-border) !important;
+  font-weight: 600 !important;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.leaflet-bar a:hover {
+  background-color: var(--cat-public-bg) !important;
+  color: var(--color-primary) !important;
+}
+
+.leaflet-control-scale-line {
+  border: 1px solid var(--color-ink) !important;
+  border-top: 0 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: var(--color-ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums !important;
+  padding: 2px 6px !important;
+}
+
 /* Ensure Leaflet attribution stays legible and unobstructed */
 .leaflet-control-attribution {
-  font-size: 0.75rem !important;
-  color: var(--color-ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.72rem !important;
+  color: var(--color-muted) !important;
   background: rgba(255, 255, 255, 0.92) !important;
-  padding: 2px 6px !important;
+  padding: 3px 8px !important;
+  border-top-left-radius: var(--radius-sm);
 }
 
 .leaflet-control-attribution a {
   color: var(--color-primary) !important;
+  font-weight: 500;
 }
 
 .leaflet-container:focus-visible {
@@ -1012,13 +1079,29 @@ select:disabled,
 
 /* Safe hospital popup layout */
 .leaflet-popup-content-wrapper {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-strong);
   box-shadow: var(--shadow-overlay);
 }
 
+.leaflet-container a.leaflet-popup-close-button {
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--color-muted);
+  font-size: 18px;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-ink);
+}
+
 .leaflet-popup-content {
-  margin: var(--space-3);
+  margin: 14px 16px;
   font-family: var(--font-sans);
   color: var(--color-ink);
   line-height: 1.45;
@@ -1040,6 +1123,7 @@ select:disabled,
 
 .popup-title {
   margin: 0;
+  padding-right: 22px;
   font-size: 0.95rem;
   font-weight: 700;
   color: var(--color-ink);
@@ -1119,30 +1203,6 @@ select:disabled,
 
 .popup-link:hover {
   color: var(--color-primary-hover);
-}
-
-/* Compact footer */
-.app-footer {
-  background-color: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  padding: var(--space-2) var(--space-4);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  font-size: 0.78125rem;
-  color: var(--color-muted);
-}
-
-.footer-notice,
-.footer-credit {
-  margin: 0;
-}
-
-.footer-credit {
-  font-weight: 600;
-  color: var(--color-ink);
 }
 
 /* Accessible native dialogs */
@@ -1277,7 +1337,17 @@ select:disabled,
   }
 
   .app-header {
-    padding: var(--space-3);
+    padding: 10px 14px;
+  }
+
+  .brand-divider {
+    display: none;
+  }
+
+  .header-brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 
   .nav-action-btn,
@@ -1367,10 +1437,6 @@ select:disabled,
   .tile-warning {
     max-width: calc(100% - 24px);
     top: 66px;
-  }
-
-  .app-footer {
-    padding: var(--space-3);
   }
 }
 

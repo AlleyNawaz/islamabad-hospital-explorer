@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Islamabad Hospital Explorer | Interactive Web GIS</title>
+  <title>Islamabad Hospital Explorer</title>
   <meta name="description" content="Interactive Web GIS explorer of source-checked hospital locations in Islamabad Capital Territory, Pakistan.">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
@@ -15,7 +15,8 @@
   <header class="app-header">
     <div class="header-brand">
       <h1 class="brand-title">Islamabad Hospital Explorer</h1>
-      <p class="brand-subtitle">Interactive Healthcare Location Map</p>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <p class="brand-subtitle">Islamabad Capital Territory</p>
     </div>
     <nav class="header-nav" aria-label="Reference dialogs">
       <button type="button" class="nav-action-btn" id="open-sources-btn" aria-haspopup="dialog" aria-controls="sources-dialog">
@@ -42,7 +43,7 @@
         </div>
 
         <p class="band-lead">
-          Request the external GeoJSON hospital dataset on demand using jQuery AJAX without reloading the page.
+          Verified public and private hospitals across Islamabad Capital Territory.
         </p>
 
         <div class="primary-actions">
@@ -74,7 +75,7 @@
           </button>
         </div>
         <p class="tool-note">
-          Location is requested only when you select this button. Coordinates stay in browser memory to calculate approximate straight-line distances.
+          Coordinates stay in your browser for approximate straight-line distances.
         </p>
         <div id="location-status" class="location-status" role="status" aria-live="polite" hidden></div>
       </section>
@@ -150,7 +151,7 @@
         <div id="selected-detail-panel" class="selected-detail-panel" aria-live="polite" hidden></div>
         <div id="directory-body" class="directory-body">
           <p class="directory-placeholder">
-            Hospital records appear here after you select <strong>Load hospitals</strong>.
+            Select <strong>Load hospitals</strong> to browse Islamabad facilities.
           </p>
         </div>
       </section>
@@ -211,15 +212,6 @@
       ></div>
     </section>
   </main>
-
-  <footer class="app-footer">
-    <p class="footer-notice">
-      Educational location explorer. Information may be incomplete or outdated. Confirm details directly with the hospital. Not an emergency dispatch or medical advice service.
-    </p>
-    <p class="footer-credit">
-      Academic Web GIS Project (Islamabad Hospitals, CS-343 Web Technologies)
-    </p>
-  </footer>
 
   <dialog id="sources-dialog" class="info-dialog" aria-labelledby="sources-dialog-title">
     <div class="dialog-header">
