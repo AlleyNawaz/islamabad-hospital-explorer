@@ -9,6 +9,11 @@ const PNG_1X1 = Buffer.from(
 );
 
 async function stubOsmTiles(page) {
+  await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+  await page.route('https://*.basemaps.cartocdn.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 })
+  );
   await page.route('https://tile.openstreetmap.org/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 })
   );

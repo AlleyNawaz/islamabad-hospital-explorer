@@ -25,7 +25,8 @@
     locationMessage: null,
     distancesById: null,
     nearestHospitalId: null,
-    theme: 'light'
+    theme: 'light',
+    sidebarCollapsed: false
   };
 
   function applyTheme(nextTheme, options) {
@@ -513,6 +514,90 @@
     // Delegated close button inside selected hospital details panel
     $('#selected-detail-panel').on('click', '#clear-selection-btn', function () {
       selectHospital(null, 'detail');
+    });
+
+    // Show on map button inside details panel
+    $('#selected-detail-panel').on('click', '#show-on-map-btn', function () {
+      var hospitalId = $(this).attr('data-hospital-id') || state.selectedId;
+      if (!hospitalId) {
+        return;
+      }
+      if (isMobileViewport()) {
+        setMobileView('map');
+        global.setTimeout(function () {
+          App.Map.invalidateSize();
+          App.Map.focusHospital(hospitalId);
+        }, 60);
+      } else {
+        App.Map.focusHospital(hospitalId);
+      }
+    });
+
+    // Copy WGS84 coordinates button inside details panel
+    $('#selected-detail-panel').on('click', '#copy-coords-btn', function () {
+      var $btn = $(this);
+      var coordsText = $btn.attr('data-coords');
+      if (!coordsText) {
+        return;
+      }
+
+      function showCopiedFeedback() {
+        $btn.addClass('is-copied');
+        $btn.find('.copy-label').text('Copied');
+        global.setTimeout(function () {
+          $btn.removeClass('is-copied');
+          $btn.find('.copy-label').text('Copy');
+        }, 1800);
+      }
+
+      if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+        global.navigator.clipboard.writeText(coordsText).then(showCopiedFeedback, showCopiedFeedback);
+      } else {
+        var ta = global.document.createElement('textarea');
+        ta.value = coordsText;
+        ta.setAttribute('readonly', 'readonly');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        global.document.body.appendChild(ta);
+        ta.select();
+        try {
+          global.document.execCommand('copy');
+        } catch (_err) {
+          // Ignore clipboard fallback errors
+        }
+        global.document.body.removeChild(ta);
+        showCopiedFeedback();
+      }
+    });
+
+    // Sidebar collapse and expand controls (desktop)
+    $('#collapse-sidebar-btn').on('click', function () {
+      state.sidebarCollapsed = true;
+      $('#main-workspace').addClass('is-sidebar-collapsed');
+      $('#expand-sidebar-btn').prop('hidden', false);
+      global.setTimeout(function () {
+        App.Map.invalidateSize();
+      }, 180);
+    });
+
+    $('#expand-sidebar-btn').on('click', function () {
+      state.sidebarCollapsed = false;
+      $('#main-workspace').removeClass('is-sidebar-collapsed');
+      $('#expand-sidebar-btn').prop('hidden', true);
+      global.setTimeout(function () {
+        App.Map.invalidateSize();
+      }, 180);
+    });
+
+    // Clear search input button
+    $('#clear-search-btn').on('click', function () {
+      state.query = '';
+      if (state.allFeatures.length > 0) {
+        applyFilters({ fitMap: false });
+      } else {
+        syncViews({ updateMap: false });
+      }
+      $('#hospital-search-input').trigger('focus');
     });
 
     // Search input (literal matching via jQuery event)
