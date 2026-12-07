@@ -1,0 +1,16 @@
+{
+  "name": "islamabad-hospital-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Web GIS explorer of source-checked hospital locations in Islamabad Capital Territory, Pakistan.",
+  "scripts": {
+    "validate": "node scripts/validate-data.mjs",
+    "build": "node scripts/build-static.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "playwright test",
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

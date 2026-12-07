@@ -1,0 +1,18 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [33.7022, 73.0525]
+      },
+      "properties": {
+        "hospital_id": "BAD-001",
+        "hospital_name": "Reversed Coordinates Hospital (synthetic)",
+        "hospital_type": "Public",
+        "address": "Synthetic fixture"
+      }
+    }
+  ]
+}

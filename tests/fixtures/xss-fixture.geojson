@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.0525, 33.7022]
+      },
+      "properties": {
+        "hospital_id": "XSS-001",
+        "hospital_name": "<img src=x onerror=window.__xssTriggered=true>Synthetic Test Hospital",
+        "hospital_type": "Unknown",
+        "address": "<script>window.__xssTriggered=true</script>Sector G-8",
+        "website": "javascript:window.__xssTriggered=true"
+      }
+    }
+  ]
+}
