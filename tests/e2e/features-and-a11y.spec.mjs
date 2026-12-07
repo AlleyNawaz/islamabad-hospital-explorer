@@ -9,7 +9,7 @@ const PNG_1X1 = Buffer.from(
 async function stubOsmTiles(page) {
   await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
-  await page.route('https://*.basemaps.cartocdn.com/**', (route) =>
+  await page.route('https://server.arcgisonline.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 })
   );
   await page.route('https://tile.openstreetmap.org/**', (route) =>
@@ -97,10 +97,10 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
     await expect(page.locator('#help-dialog')).toBeHidden();
   });
 
-  test('T-018: responsive viewports (320, 390, 768, 1024, 1440) have zero horizontal overflow and usable mobile switch', async ({ page }) => {
+  test('T-018: responsive viewports (320, 390, 768, 1024, 1440, 1920) have zero horizontal overflow and usable mobile bottom sheet', async ({ page }) => {
     await stubOsmTiles(page);
 
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');
       const overflow = await page.evaluate(
@@ -113,18 +113,21 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
     // Mobile interactive workflow at 390px
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await expect(page.locator('#main-workspace')).toHaveAttribute('data-sheet-state', 'peek');
     await page.locator('#load-hospitals-btn').click();
     await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
 
-    // Verify tap target height >= 44px on primary mobile buttons
+    // Verify tap target height >= 44px on primary mobile load button
     const loadBtnHeight = await page.locator('#load-hospitals-btn').evaluate((el) => el.getBoundingClientRect().height);
     expect(loadBtnHeight).toBeGreaterThanOrEqual(44);
 
-    // Switch to Hospital list tab -> select PIMS -> switches back to Map view and opens popup
-    await page.locator('#mobile-tab-list').click();
+    // Expand mobile bottom sheet via handle -> select PIMS -> collapses sheet to peek and opens popup
+    await page.locator('#mobile-sheet-toggle').click();
+    await expect(page.locator('#main-workspace')).toHaveAttribute('data-sheet-state', 'open');
     await expect(page.locator('.hospital-item-btn').first()).toBeVisible();
     await page.locator('.hospital-item-btn', { hasText: 'Pakistan Institute of Medical Sciences (PIMS)' }).click();
     await expect(page.locator('#main-workspace')).toHaveAttribute('data-mobile-view', 'map');
+    await expect(page.locator('#main-workspace')).toHaveAttribute('data-sheet-state', 'peek');
     await expect(page.locator('.leaflet-popup-content')).toContainText('Pakistan Institute of Medical Sciences (PIMS)');
   });
 
@@ -200,5 +203,52 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
     expect(content.type).toBe('FeatureCollection');
     expect(content.features.length).toBe(10);
     expect(content.metadata.license).toContain('ODbL');
+  });
+
+  test('Redesigned GIS controls: sidebar collapse, basemap switcher, dark appearance, copy coordinates, and Show on map', async ({ page }) => {
+    await stubOsmTiles(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+
+    // Idle map CTA pill loads hospitals cleanly
+    await expect(page.locator('#map-idle-overlay')).toBeVisible();
+    await page.locator('#map-load-hospitals-btn').click();
+    await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
+    await expect(page.locator('#map-idle-overlay')).toBeHidden();
+
+    // Collapse & expand sidebar
+    await page.locator('#collapse-sidebar-btn').click();
+    await expect(page.locator('#sidebar-panel')).toBeHidden();
+    await expect(page.locator('#expand-sidebar-btn')).toBeVisible();
+    await page.locator('#expand-sidebar-btn').click();
+    await expect(page.locator('#sidebar-panel')).toBeVisible();
+    await expect(page.locator('#expand-sidebar-btn')).toBeHidden();
+
+    // Basemap switcher: Clean Map -> OpenStreetMap -> Dark Canvas -> Clean Map
+    await page.locator('#basemap-toggle-btn').click();
+    await expect(page.locator('#basemap-popover')).toBeVisible();
+    await page.locator('.basemap-opt[data-basemap="osm"]').click();
+    await expect(page.locator('#basemap-popover')).toBeHidden();
+    expect(await page.evaluate(() => window.IslamabadHospitals.Map.getBasemapId())).toBe('osm');
+
+    await page.locator('#basemap-toggle-btn').click();
+    await page.locator('.basemap-opt[data-basemap="clean"]').click();
+    expect(await page.evaluate(() => window.IslamabadHospitals.Map.getBasemapId())).toBe('clean');
+
+    // Theme toggle switches to dark and back to light cleanly
+    await page.locator('#theme-toggle-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#theme-toggle-btn').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+
+    // Details panel: Copy coordinates, Data source, Show on map, and Back button
+    await page.locator('.hospital-item-btn', { hasText: 'Pakistan Institute of Medical Sciences (PIMS)' }).click();
+    await expect(page.locator('#selected-detail-panel')).toContainText('OpenStreetMap');
+    await page.locator('#copy-coords-btn').click();
+    await expect(page.locator('#copy-coords-btn')).toContainText('Copied');
+    await page.locator('#show-on-map-btn').click();
+    await expect(page.locator('.leaflet-popup-content')).toContainText('Pakistan Institute of Medical Sciences (PIMS)');
+    await page.locator('#clear-selection-btn').click();
+    await expect(page.locator('#selected-detail-panel')).toBeHidden();
   });
 });

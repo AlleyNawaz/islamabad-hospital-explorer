@@ -10,7 +10,7 @@
   var App = global.IslamabadHospitals || {};
   var mapInstance = null;
   var basemapLayer = null;
-  var activeBasemapId = 'voyager';
+  var activeBasemapId = 'clean';
   var hospitalLayer = null;
   var userLocationLayer = null;
   var markerById = Object.create(null);
@@ -235,6 +235,11 @@
       basemapLayer.bringToBack();
     }
 
+    var mapContainer = mapInstance.getContainer();
+    if (mapContainer && mapContainer.classList) {
+      mapContainer.classList.toggle('is-dark-tiles', Boolean(spec.darkFilter));
+    }
+
     if (typeof mapCallbacks.onBasemapChange === 'function') {
       mapCallbacks.onBasemapChange(activeBasemapId);
     }
@@ -264,7 +269,7 @@
     });
 
     var initialBasemap =
-      (callbacks && callbacks.initialBasemap) || config.DEFAULT_BASEMAP || 'voyager';
+      (callbacks && callbacks.initialBasemap) || config.DEFAULT_BASEMAP || 'clean';
     setBasemap(initialBasemap);
 
     global.L.control

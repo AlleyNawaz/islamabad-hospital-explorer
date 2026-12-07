@@ -43,8 +43,13 @@
     var $btn = $('#theme-toggle-btn');
     $btn.attr('aria-pressed', theme === 'dark' ? 'true' : 'false');
     $btn.attr('aria-label', theme === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance');
-    $btn.find('.icon-moon').prop('hidden', theme === 'dark');
-    $btn.find('.icon-sun').prop('hidden', theme !== 'dark');
+    if (theme === 'dark') {
+      $btn.find('.icon-moon').attr('hidden', 'hidden');
+      $btn.find('.icon-sun').removeAttr('hidden');
+    } else {
+      $btn.find('.icon-moon').removeAttr('hidden');
+      $btn.find('.icon-sun').attr('hidden', 'hidden');
+    }
 
     if (opts.persist !== false) {
       try {
@@ -59,7 +64,7 @@
       if (theme === 'dark' && activeBasemap !== 'osm') {
         App.Map.setBasemap('dark');
       } else if (theme === 'light' && activeBasemap === 'dark') {
-        App.Map.setBasemap('voyager');
+        App.Map.setBasemap('clean');
       }
     }
   }
@@ -714,8 +719,13 @@
         .toggleClass('is-active', isFs)
         .attr('aria-pressed', isFs ? 'true' : 'false')
         .attr('aria-label', isFs ? 'Exit fullscreen map' : 'Toggle fullscreen map');
-      $fsBtn.find('.icon-expand').prop('hidden', isFs);
-      $fsBtn.find('.icon-compress').prop('hidden', !isFs);
+      if (isFs) {
+        $fsBtn.find('.icon-expand').attr('hidden', 'hidden');
+        $fsBtn.find('.icon-compress').removeAttr('hidden');
+      } else {
+        $fsBtn.find('.icon-expand').removeAttr('hidden');
+        $fsBtn.find('.icon-compress').attr('hidden', 'hidden');
+      }
       global.setTimeout(function () {
         App.Map.invalidateSize();
       }, 120);
@@ -794,7 +804,7 @@
     bindAppControls();
 
     App.Map.initMap('hospital-map', {
-      initialBasemap: state.theme === 'dark' ? 'dark' : 'voyager',
+      initialBasemap: state.theme === 'dark' ? 'dark' : 'clean',
       onTileStatusChange: function (status) {
         updateTileWarning(status);
       },

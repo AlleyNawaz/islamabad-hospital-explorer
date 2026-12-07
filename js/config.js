@@ -23,17 +23,18 @@
     OSM_ATTRIBUTION:
       '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
 
-    DEFAULT_BASEMAP: 'voyager',
+    DEFAULT_BASEMAP: 'clean',
     BASEMAPS: {
-      voyager: {
-        id: 'voyager',
+      clean: {
+        id: 'clean',
         label: 'Clean Map',
-        description: 'Muted English-labeled cartography',
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        subdomains: 'abcd',
-        maxZoom: 19,
+        description: 'Muted English labels & terrain',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        subdomains: '',
+        maxZoom: 18,
+        darkFilter: false,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+          'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> | &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
       },
       osm: {
         id: 'osm',
@@ -42,18 +43,20 @@
         url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         subdomains: '',
         maxZoom: 19,
+        darkFilter: false,
         attribution:
           '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
       },
       dark: {
         id: 'dark',
         label: 'Dark Canvas',
-        description: 'Low-glare dark cartography',
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-        subdomains: 'abcd',
-        maxZoom: 19,
+        description: 'Low-glare dark map with English labels',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        subdomains: '',
+        maxZoom: 18,
+        darkFilter: true,
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+          'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> | &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
       }
     },
 
