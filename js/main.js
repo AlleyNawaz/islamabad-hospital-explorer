@@ -24,8 +24,54 @@
     locationStatus: 'idle', // idle | requesting | active | error
     locationMessage: null,
     distancesById: null,
-    nearestHospitalId: null
+    nearestHospitalId: null,
+    theme: 'light'
   };
+
+  function applyTheme(nextTheme, options) {
+    var opts = options || {};
+    var theme = nextTheme === 'dark' ? 'dark' : 'light';
+    state.theme = theme;
+    var rootEl = global.document.documentElement;
+    if (theme === 'dark') {
+      rootEl.setAttribute('data-theme', 'dark');
+    } else {
+      rootEl.removeAttribute('data-theme');
+    }
+
+    var $btn = $('#theme-toggle-btn');
+    $btn.attr('aria-pressed', theme === 'dark' ? 'true' : 'false');
+    $btn.attr('aria-label', theme === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance');
+    $btn.find('.icon-moon').prop('hidden', theme === 'dark');
+    $btn.find('.icon-sun').prop('hidden', theme !== 'dark');
+
+    if (opts.persist !== false) {
+      try {
+        global.localStorage.setItem('ihe-theme', theme);
+      } catch (_err) {
+        // Ignore storage restrictions
+      }
+    }
+
+    if (opts.syncBasemap !== false && App.Map && typeof App.Map.setBasemap === 'function') {
+      var activeBasemap = App.Map.getBasemapId ? App.Map.getBasemapId() : null;
+      if (theme === 'dark' && activeBasemap !== 'osm') {
+        App.Map.setBasemap('dark');
+      } else if (theme === 'light' && activeBasemap === 'dark') {
+        App.Map.setBasemap('voyager');
+      }
+    }
+  }
+
+  function initTheme() {
+    var saved = null;
+    try {
+      saved = global.localStorage.getItem('ihe-theme');
+    } catch (_err) {
+      saved = null;
+    }
+    applyTheme(saved === 'dark' ? 'dark' : 'light', { persist: false, syncBasemap: false });
+  }
 
   function getCopy() {
     return (App.Config && App.Config.COPY) || {};
@@ -63,12 +109,26 @@
   }
 
   function bindDialogControls() {
+    $('#nav-explore-btn').on('click', function () {
+      $('dialog[open]').each(function () {
+        closeDialog($(this));
+      });
+      var $target = state.allFeatures.length > 0 ? $('#hospital-search-input') : $('#load-hospitals-btn');
+      if ($target.length) {
+        $target.trigger('focus');
+      }
+    });
+
     $('#open-sources-btn').on('click', function () {
       openDialog($('#sources-dialog'), this);
     });
 
     $('#open-help-btn').on('click', function () {
       openDialog($('#help-dialog'), this);
+    });
+
+    $('#theme-toggle-btn').on('click', function () {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     });
 
     $('dialog[id]').each(function () {
@@ -534,6 +594,7 @@
   }
 
   function initApp() {
+    initTheme();
     checkProtocolWarning();
     bindDialogControls();
     bindAppControls();

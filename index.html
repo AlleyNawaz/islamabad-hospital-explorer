@@ -6,6 +6,9 @@
   <title>Islamabad Hospital Explorer</title>
   <meta name="description" content="Interactive Web GIS explorer of source-checked hospital locations in Islamabad Capital Territory, Pakistan.">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./css/style.css">
 </head>
@@ -14,16 +17,57 @@
 
   <header class="app-header">
     <div class="header-brand">
-      <h1 class="brand-title">Islamabad Hospital Explorer</h1>
-      <span class="brand-divider" aria-hidden="true"></span>
-      <p class="brand-subtitle">Islamabad Capital Territory</p>
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+          <rect width="28" height="28" rx="7" fill="#0D9488"/>
+          <path d="M14 5.5c-3.7 0-6.6 2.8-6.6 6.4 0 4.4 4.8 9.2 6.6 11 1.8-1.8 6.6-6.6 6.6-11 0-3.6-2.9-6.4-6.6-6.4Z" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M14 9.1v5.6M11.2 11.9h5.6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-title">Islamabad Hospital Explorer</h1>
+      </div>
     </div>
-    <nav class="header-nav" aria-label="Reference dialogs">
-      <button type="button" class="nav-action-btn" id="open-sources-btn" aria-haspopup="dialog" aria-controls="sources-dialog">
-        Data sources
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-link is-active" id="nav-explore-btn" aria-current="page">
+        Explore
       </button>
-      <button type="button" class="nav-action-btn" id="open-help-btn" aria-haspopup="dialog" aria-controls="help-dialog">
-        Usage guide
+      <button type="button" class="nav-link" id="open-sources-btn" aria-haspopup="dialog" aria-controls="sources-dialog">
+        Data Sources
+      </button>
+      <button type="button" class="nav-link" id="open-help-btn" aria-haspopup="dialog" aria-controls="help-dialog">
+        About
+      </button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a
+        class="nav-icon-link"
+        href="https://github.com/AlleyNawaz/islamabad-hospital-explorer"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open GitHub repository"
+        title="View source on GitHub"
+      >
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>
+        </svg>
+        <span class="nav-link-label">GitHub</span>
+      </a>
+      <button
+        type="button"
+        class="nav-icon-btn"
+        id="theme-toggle-btn"
+        aria-label="Switch to dark appearance"
+        aria-pressed="false"
+        title="Toggle light or dark appearance"
+      >
+        <svg class="ui-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"/>
+        </svg>
+        <svg class="ui-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
       </button>
     </nav>
   </header>
@@ -217,60 +261,78 @@
     <div class="dialog-header">
       <h2 id="sources-dialog-title">Data sources and attribution</h2>
       <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close data sources dialog">
-        Close
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
       </button>
     </div>
     <div class="dialog-body">
-      <h3>Basemap tiles</h3>
-      <p>
-        Background map tiles are served directly from OpenStreetMap (<code>tile.openstreetmap.org</code>) under the Open Database License (ODbL 1.0). Attribution remains visible on the map canvas at all viewport sizes.
-      </p>
+      <section class="dialog-section">
+        <h3>Basemap cartography</h3>
+        <p>
+          Map tiles are built on OpenStreetMap data under the Open Database License (ODbL 1.0). Switch anytime between the muted English-labeled Clean Map (CARTO Voyager), standard OpenStreetMap tiles, and Dark Canvas. Attribution stays visible on the map canvas at all viewport sizes.
+        </p>
+      </section>
 
-      <h3>Hospital location dataset</h3>
-      <p>
-        Hospital points are stored locally in <code>data/hospitals.geojson</code> (RFC 7946 GeoJSON) and loaded asynchronously via jQuery <code>$.ajax()</code>. Geographic coverage is limited to verified hospital campuses within Islamabad Capital Territory (ICT), Pakistan.
-      </p>
+      <section class="dialog-section">
+        <h3>Hospital location dataset</h3>
+        <p>
+          Verified hospital coordinates are stored in <code>data/hospitals.geojson</code> (RFC 7946 WGS84) and fetched asynchronously via jQuery <code>$.ajax()</code> on demand. Geographic scope covers verified hospital campuses inside Islamabad Capital Territory (ICT), Pakistan.
+        </p>
+      </section>
 
-      <h3>Scope and limitations</h3>
-      <ul>
-        <li>Educational sample of hospital campuses in Islamabad; not an exhaustive national health registry.</li>
-        <li>Does not provide bed counts, real-time availability, appointment booking, or emergency routing.</li>
-        <li>Ownership categories are restricted to Public, Private, or Unknown based on documented public sources.</li>
-        <li>Confirm facility details and emergency services directly with the hospital.</li>
-      </ul>
+      <section class="dialog-section">
+        <h3>Scope and accuracy notice</h3>
+        <ul>
+          <li>Curated reference sample of 23 verified ICT hospital campuses, not an exhaustive national registry.</li>
+          <li>Does not provide real-time bed counts, medical advice, appointment booking, or emergency routing.</li>
+          <li>Ownership categories reflect documented public sources (Public, Private, or Unknown).</li>
+          <li>Confirm facility services and emergency readiness directly with the hospital.</li>
+        </ul>
+      </section>
 
-      <h3>Software notices</h3>
-      <p>
-        Built with HTML5, CSS3, vanilla JavaScript, pinned full jQuery 3.8.0 (MIT License), and Leaflet 1.9.4 (BSD 2-Clause License). Full source and dataset registers are maintained in <code>data/SOURCES.md</code> and <code>THIRD_PARTY_NOTICES.md</code>.
-      </p>
+      <section class="dialog-section">
+        <h3>Open-source notices</h3>
+        <p>
+          Built with HTML5, CSS3, modular JavaScript, pinned full jQuery 3.8.0 (MIT), and Leaflet 1.9.4 (BSD-2-Clause). Full citations and licenses live in <code>data/SOURCES.md</code> and <code>THIRD_PARTY_NOTICES.md</code>.
+        </p>
+      </section>
     </div>
   </dialog>
 
   <dialog id="help-dialog" class="info-dialog" aria-labelledby="help-dialog-title">
     <div class="dialog-header">
-      <h2 id="help-dialog-title">Usage guide and keyboard navigation</h2>
-      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close usage guide dialog">
-        Close
+      <h2 id="help-dialog-title">About Islamabad Hospital Explorer</h2>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close about dialog">
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
       </button>
     </div>
     <div class="dialog-body">
-      <h3>How the map loads data</h3>
-      <p>
-        When the page opens, only the OpenStreetMap basemap centered on Islamabad is initialized. No hospital data is fetched automatically. Select <strong>Load hospitals</strong> to send an asynchronous HTTP GET request for <code>data/hospitals.geojson</code> and plot validated markers without refreshing the page.
-      </p>
+      <section class="dialog-section">
+        <h3>How hospital data loads</h3>
+        <p>
+          On initial load, the map frames Islamabad without fetching hospital records. Selecting <strong>Load hospitals</strong> sends a live HTTP GET request for <code>data/hospitals.geojson</code>, validates every coordinate and property atomically, and renders markers without refreshing the page.
+        </p>
+      </section>
 
-      <h3>Keyboard controls</h3>
-      <ul>
-        <li>Use <code>Tab</code> and <code>Shift+Tab</code> to move through header actions, dataset controls, and directory items.</li>
-        <li>Press <code>Enter</code> or <code>Space</code> to activate buttons or select a hospital from the directory.</li>
-        <li>Press <code>Escape</code> to close open dialogs or dismiss an open map popup.</li>
-        <li>When the map canvas is focused, use arrow keys to pan and <code>+</code> / <code>-</code> keys to zoom.</li>
-      </ul>
+      <section class="dialog-section">
+        <h3>Keyboard and map shortcuts</h3>
+        <ul class="shortcut-list">
+          <li><span>Move through controls and directory</span><span><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></span></li>
+          <li><span>Activate control or select hospital</span><span><kbd>Enter</kbd> / <kbd>Space</kbd></span></li>
+          <li><span>Close open modal or map popup</span><span><kbd>Esc</kbd></span></li>
+          <li><span>Pan and zoom focused map</span><span><kbd>Arrows</kbd> / <kbd>+</kbd> <kbd>-</kbd></span></li>
+        </ul>
+      </section>
 
-      <h3>Running locally</h3>
-      <p>
-        Serve the project over local HTTP (such as <code>python3 -m http.server 8000 --bind 127.0.0.1</code>) rather than opening <code>index.html</code> via <code>file://</code> so AJAX requests succeed consistently.
-      </p>
+      <section class="dialog-section">
+        <h3>Local development</h3>
+        <p>
+          Serve locally over HTTP (<code>python3 -m http.server 8000 --bind 127.0.0.1</code>) rather than opening <code>index.html</code> via <code>file://</code> so AJAX requests succeed reliably.
+        </p>
+      </section>
     </div>
   </dialog>
 
