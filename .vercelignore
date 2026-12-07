@@ -11,7 +11,8 @@ prompts/
 qa/
 tests/
 docs/
-scripts/
+# scripts/ is required during Vercel's buildCommand (node scripts/build-static.mjs)
+# and is excluded from the published dist/ outputDirectory by allowlist.
 *Prompt*.md
 CORE-PROMPT.md
 START-HERE.md
