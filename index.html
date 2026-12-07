@@ -60,6 +60,19 @@
             Try again
           </button>
         </div>
+
+        <div class="utility-actions">
+          <button type="button" id="locate-me-btn" class="btn btn-secondary btn-compact">
+            Use my location
+          </button>
+          <button type="button" id="clear-location-btn" class="btn btn-secondary btn-compact" hidden>
+            Clear location
+          </button>
+        </div>
+        <p class="tool-note">
+          Location is requested only when you select this button. Coordinates stay in browser memory to calculate approximate straight-line distances.
+        </p>
+        <div id="location-status" class="location-status" role="status" aria-live="polite" hidden></div>
       </section>
 
       <div class="mobile-view-switch" role="tablist" aria-label="Mobile workspace view">
@@ -173,6 +186,10 @@
             <span class="legend-swatch swatch-unknown" aria-hidden="true">?</span>
             <span>Ownership unknown</span>
           </li>
+          <li id="legend-user-location" class="legend-item" hidden>
+            <span class="legend-swatch swatch-user" aria-hidden="true"></span>
+            <span>Your location (browser)</span>
+          </li>
         </ul>
         <p id="map-coord-readout" class="coord-readout tabular-value">
           Map center (WGS84): 33.68440 N, 73.04790 E
@@ -265,6 +282,7 @@
   <script defer src="./assets/vendor/leaflet/leaflet.js"></script>
   <script defer src="./js/config.js"></script>
   <script defer src="./js/data.js"></script>
+  <script defer src="./js/distance.js"></script>
   <script defer src="./js/map.js"></script>
   <script defer src="./js/ui.js"></script>
   <script defer src="./js/main.js"></script>

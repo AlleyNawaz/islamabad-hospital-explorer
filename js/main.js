@@ -21,6 +21,8 @@
     lastErrorMessage: null,
     tileStatus: 'idle',
     userLocation: null,
+    locationStatus: 'idle', // idle | requesting | active | error
+    locationMessage: null,
     distancesById: null,
     nearestHospitalId: null
   };
@@ -110,6 +112,7 @@
     App.UI.renderCounts(state);
     App.UI.renderDirectory(state);
     App.UI.renderDetails(state);
+    App.UI.renderLocationStatus(state);
     App.UI.renderMapControls(state);
 
     if (opts.updateMap) {
@@ -136,10 +139,25 @@
 
   function applyFilters(options) {
     var opts = options || {};
-    state.visibleFeatures = App.Data.filterHospitals(state.allFeatures, {
+    var filtered = App.Data.filterHospitals(state.allFeatures, {
       query: state.query,
       category: state.category
     });
+
+    if (state.userLocation && App.Distance && filtered.length > 0) {
+      var distResult = App.Distance.computeHospitalDistances(
+        state.userLocation.lat,
+        state.userLocation.lng,
+        filtered
+      );
+      state.visibleFeatures = distResult.sortedByDistance;
+      state.distancesById = distResult.distancesById;
+      state.nearestHospitalId = distResult.nearestHospitalId;
+    } else {
+      state.visibleFeatures = filtered;
+      state.distancesById = null;
+      state.nearestHospitalId = null;
+    }
 
     if (state.selectedId && !App.Data.getHospitalById(state.visibleFeatures, state.selectedId)) {
       state.selectedId = null;
@@ -149,6 +167,93 @@
       updateMap: true,
       fitMap: Boolean(opts.fitMap)
     });
+  }
+
+  function isSecureLocationContext() {
+    if (typeof global.isSecureContext === 'boolean') {
+      return global.isSecureContext;
+    }
+    var loc = global.location;
+    if (!loc) {
+      return false;
+    }
+    return loc.protocol === 'https:' || loc.hostname === 'localhost' || loc.hostname === '127.0.0.1';
+  }
+
+  function requestUserLocation() {
+    var copy = getCopy();
+    if (!isSecureLocationContext()) {
+      state.locationStatus = 'error';
+      state.locationMessage = copy.GEO_INSECURE;
+      App.UI.renderLocationStatus(state);
+      return;
+    }
+
+    if (!global.navigator || !global.navigator.geolocation) {
+      state.locationStatus = 'error';
+      state.locationMessage = copy.GEO_UNSUPPORTED;
+      App.UI.renderLocationStatus(state);
+      return;
+    }
+
+    state.locationStatus = 'requesting';
+    state.locationMessage = null;
+    App.UI.renderLocationStatus(state);
+
+    global.navigator.geolocation.getCurrentPosition(
+      function (position) {
+        var lat = position.coords.latitude;
+        var lng = position.coords.longitude;
+        var accuracy = position.coords.accuracy;
+        var outside = App.Distance ? App.Distance.isOutsideIslamabad(lat, lng) : false;
+
+        state.userLocation = {
+          lat: lat,
+          lng: lng,
+          accuracy: accuracy,
+          outsideScope: outside
+        };
+        state.locationStatus = 'active';
+        state.locationMessage = null;
+
+        App.Map.setUserLocation(lat, lng, accuracy);
+        if (state.allFeatures.length > 0) {
+          applyFilters({ fitMap: false });
+        } else {
+          syncViews({ updateMap: false });
+        }
+      },
+      function (error) {
+        state.locationStatus = 'error';
+        if (error && error.code === 1) {
+          state.locationMessage = copy.GEO_DENIED;
+        } else if (error && error.code === 3) {
+          state.locationMessage = copy.GEO_TIMEOUT;
+        } else {
+          state.locationMessage = copy.GEO_UNAVAILABLE;
+        }
+        App.UI.renderLocationStatus(state);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 10000,
+        maximumAge: 60000
+      }
+    );
+  }
+
+  function clearUserLocation() {
+    state.userLocation = null;
+    state.locationStatus = 'idle';
+    state.locationMessage = null;
+    state.distancesById = null;
+    state.nearestHospitalId = null;
+    App.Map.clearUserLocation();
+    if (state.allFeatures.length > 0) {
+      applyFilters({ fitMap: false });
+    } else {
+      syncViews({ updateMap: false });
+    }
   }
 
   function setMobileView(viewName) {
@@ -371,6 +476,15 @@
       var targetView = $(this).attr('data-mobile-tab');
       setMobileView(targetView);
     });
+
+    // Opt-in browser location controls (never requested automatically)
+    $('#locate-me-btn').on('click', function () {
+      requestUserLocation();
+    });
+
+    $('#clear-location-btn').on('click', function () {
+      clearUserLocation();
+    });
   }
 
   function getStateSnapshot() {
@@ -422,6 +536,8 @@
     selectHospital: selectHospital,
     applyFilters: applyFilters,
     resetFilters: resetFilters,
+    requestUserLocation: requestUserLocation,
+    clearUserLocation: clearUserLocation,
     getStateSnapshot: getStateSnapshot
   };
 

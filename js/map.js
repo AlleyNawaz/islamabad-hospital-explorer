@@ -10,6 +10,7 @@
   var mapInstance = null;
   var basemapLayer = null;
   var hospitalLayer = null;
+  var userLocationLayer = null;
   var markerById = Object.create(null);
   var selectedHospitalId = null;
   var mapCallbacks = {};
@@ -358,6 +359,62 @@
     return true;
   }
 
+  function clearUserLocation() {
+    if (userLocationLayer && mapInstance) {
+      mapInstance.removeLayer(userLocationLayer);
+    }
+    userLocationLayer = null;
+  }
+
+  /**
+   * Renders the user's opt-in browser position in a separate overlay layer.
+   * Strictly isolated from hospitalLayer and hospital marker counts.
+   */
+  function setUserLocation(lat, lng, accuracyMeters) {
+    if (!mapInstance) {
+      return;
+    }
+    clearUserLocation();
+
+    var layers = [];
+    if (typeof accuracyMeters === 'number' && Number.isFinite(accuracyMeters) && accuracyMeters > 0) {
+      layers.push(
+        global.L.circle([lat, lng], {
+          radius: Math.min(accuracyMeters, 2500),
+          color: '#076D60',
+          weight: 1,
+          fillColor: '#087F70',
+          fillOpacity: 0.12,
+          interactive: false
+        })
+      );
+    }
+
+    var userDot = global.L.circleMarker([lat, lng], {
+      radius: 8,
+      color: '#FFFFFF',
+      weight: 3,
+      fillColor: '#0F766E',
+      fillOpacity: 1
+    });
+
+    var popupEl = global.document.createElement('div');
+    popupEl.className = 'hospital-popup';
+    var titleEl = global.document.createElement('h3');
+    titleEl.className = 'popup-title';
+    titleEl.textContent = 'Your browser location';
+    popupEl.appendChild(titleEl);
+    var noteEl = global.document.createElement('p');
+    noteEl.style.margin = '4px 0 0';
+    noteEl.style.fontSize = '0.8125rem';
+    noteEl.textContent = 'Used locally for approximate straight-line distances only.';
+    popupEl.appendChild(noteEl);
+    userDot.bindPopup(popupEl);
+
+    layers.push(userDot);
+    userLocationLayer = global.L.layerGroup(layers).addTo(mapInstance);
+  }
+
   function resetView() {
     if (!mapInstance) {
       return;
@@ -390,6 +447,8 @@
     resetView: resetView,
     focusHospital: focusHospital,
     setSelectedMarker: setSelectedMarker,
+    setUserLocation: setUserLocation,
+    clearUserLocation: clearUserLocation,
     invalidateSize: invalidateSize,
     getHospitalMarkerCount: getHospitalMarkerCount,
     buildPopupContent: buildPopupContent,

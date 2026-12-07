@@ -357,6 +357,62 @@
     }
   }
 
+  function renderLocationStatus(state) {
+    var $box = $('#location-status');
+    var $locateBtn = $('#locate-me-btn');
+    var $clearBtn = $('#clear-location-btn');
+    var $legendUser = $('#legend-user-location');
+
+    $locateBtn.prop('disabled', state.locationStatus === 'requesting');
+    $locateBtn.text(state.locationStatus === 'requesting' ? 'Locating...' : 'Use my location');
+    $clearBtn.prop('hidden', !state.userLocation);
+    $legendUser.prop('hidden', !state.userLocation);
+
+    if (!state.locationMessage && !state.userLocation) {
+      $box.prop('hidden', true).text('');
+      return;
+    }
+
+    $box.prop('hidden', false);
+
+    if (state.locationStatus === 'error') {
+      $box.attr('data-tone', 'warning').text(state.locationMessage);
+      return;
+    }
+
+    if (state.locationStatus === 'requesting') {
+      $box.attr('data-tone', 'neutral').text('Requesting browser location...');
+      return;
+    }
+
+    if (state.userLocation) {
+      var parts = [];
+      if (state.nearestHospitalId && App.Data) {
+        var nearest = App.Data.getHospitalById(state.visibleFeatures, state.nearestHospitalId);
+        var dist = state.distancesById ? state.distancesById[state.nearestHospitalId] : null;
+        if (nearest && typeof dist === 'number') {
+          parts.push(
+            'Nearest in visible results: ' +
+              nearest.properties.hospital_name +
+              ' (Straight-line distance (approx.): ' +
+              dist.toFixed(2) +
+              ' km). Not driving distance or emergency availability.'
+          );
+        }
+      } else if (state.allFeatures.length === 0) {
+        parts.push('Location active. Select Load hospitals to calculate approximate straight-line distances.');
+      } else {
+        parts.push('Location active. Clear filters to compute nearest visible hospital.');
+      }
+
+      if (state.userLocation.outsideScope) {
+        parts.push('Note: Your current location is outside Islamabad Capital Territory, so straight-line distances are large.');
+      }
+
+      $box.attr('data-tone', state.userLocation.outsideScope ? 'warning' : 'success').text(parts.join(' '));
+    }
+  }
+
   function renderMapControls(state) {
     var hasVisible = Array.isArray(state.visibleFeatures) && state.visibleFeatures.length > 0;
     $('#fit-results-btn').prop('disabled', !hasVisible);
@@ -373,6 +429,7 @@
     renderCounts: renderCounts,
     renderDirectory: renderDirectory,
     renderDetails: renderDetails,
+    renderLocationStatus: renderLocationStatus,
     renderMapControls: renderMapControls,
     renderPointerCoords: renderPointerCoords,
     scrollSelectedItemIntoView: scrollSelectedItemIntoView
