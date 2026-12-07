@@ -2,6 +2,9 @@
 
 Interactive Web GIS application for exploring source-checked hospital locations across Islamabad Capital Territory (ICT), Pakistan.
 
+- **Live Production Website (Vercel):** https://islamabad-hospital-explorer.vercel.app/
+- **GitHub Repository:** https://github.com/AlleyNawaz/islamabad-hospital-explorer
+
 ![Islamabad Hospital Explorer desktop view showing PIMS popup and synchronized directory](./docs/screenshots/03-popup-and-details-desktop.png)
 
 ## Project Overview

@@ -21,7 +21,7 @@ This report records actual executed validation, unit, browser, accessibility, se
 | Build-time dataset & metadata validator | 1 | 1 | 0 | 0 |
 | Automated Node unit tests | 14 | 14 | 0 | 0 |
 | Automated Playwright browser E2E tests | 13 | 13 | 0 | 0 |
-| Acceptance checklist items (T-001 to T-030) | 30 | 28 | 0 | 2 (`T-024`, `T-025` completed in Phase I release verification) |
+| Acceptance checklist items (T-001 to T-030) | 30 | 30 | 0 | 0 |
 
 ## Acceptance Test Register (T-001 through T-030)
 
@@ -50,8 +50,8 @@ This report records actual executed validation, unit, browser, accessibility, se
 | T-021 | XSS and unsafe URL defense | Playwright E2E (`mvp.spec.mjs`) + unit test | `<img onerror>`, `<script>`, and `javascript:` URLs rendered inertly or stripped | `window.__xssTriggered === false`, raw payload shown as safe text, `javascript:` link omitted | Pass | `tests/e2e/mvp.spec.mjs`, `tests/fixtures/xss-fixture.geojson` |
 | T-022 | Opt-in geolocation and denial path | Playwright E2E (`features-and-a11y.spec.mjs`) | No auto-prompt on load; granted computes nearest; denied allows continued browsing | Verified both granted (PIMS nearest) and denied (`Location access was not granted.`) paths | Pass | `tests/e2e/features-and-a11y.spec.mjs` |
 | T-023 | Pure Haversine distance checks | Unit tests (`distance.test.mjs`) + E2E | Zero distance, symmetry, 1-deg equator arc, antipodal stability, `Straight-line distance (approx.)` label | All 6 Haversine unit tests passed; straight-line label verified in browser | Pass | `tests/unit/distance.test.mjs`, `tests/e2e/features-and-a11y.spec.mjs` |
-| T-024 | Hosted deployment & subpath paths | Phase I static build & Vercel check | Static build `dist/` and hosted HTTPS site serve GeoJSON JSON (not HTML fallback) | Updated after Phase I `dist/` and live Vercel verification | Pending Phase I | `scripts/build-static.mjs`, `docs/deployment.md` |
-| T-025 | Clean checkout / archive startup | Phase I fresh-directory verification | Fresh copy starts cleanly from README command (`python3 -m http.server`) | Updated after Phase I clean-copy run | Pending Phase I | `docs/deployment.md` |
+| T-024 | Hosted deployment & subpath paths | Allowlisted `dist/` build + live Vercel HTTPS QA | Static build `dist/` and hosted HTTPS site serve GeoJSON JSON (not HTML fallback) and true 404s | `https://islamabad-hospital-explorer.vercel.app/` served `/data/hospitals.geojson` (`200`, 23 features), genuine `404` on `/scripts/`, `/tests/`, `/docs/`, `/package.json`, `/data/nonexistent.geojson`; 11/11 live browser click-through checks passed (`0` console errors); auto-deploy confirmed on commit `281716a` | Pass | `scripts/build-static.mjs`, `vercel.json`, `docs/deployment.md` |
+| T-025 | Clean checkout / archive startup | Fresh Git clone & archive extraction run | Fresh copy starts cleanly from README command (`python3 -m http.server`) | Cloned repo into fresh temp dir, ran `node scripts/validate-data.mjs` (PASS) and `python3 -m http.server`, verified HTTP 200 for `index.html`, GeoJSON, jQuery, and Leaflet | Pass | `docs/deployment.md`, `README.md` |
 | T-026 | Geographic scope verification | Nominatim API + validator check | Every release record inside Islamabad Capital Territory; Rawalpindi excluded | All 23 records verified via Nominatim (`state` = ICT) and ICT sanity bounds | Pass | `data/SOURCES.md`, `scripts/validate-data.mjs` |
 | T-027 | Full end-to-end demo walkthrough | Real-OSM Playwright click-through | Idle -> Load -> Popup -> Filter -> Dialogs -> 404 -> Mobile run with 0 console errors | All steps executed cleanly; `CONSOLE_ERRORS: 0`, `PAGE_ERRORS: 0` | Pass | `docs/screenshots/01` through `08` |
 | T-028 | Privacy hygiene scan | Playwright + build validator + grep | Zero student CMS IDs, credentials, or private docs in public repo or `dist/` | Verified absent across source, rendered HTML, and allowlisted build | Pass | `tests/e2e/features-and-a11y.spec.mjs`, `scripts/build-static.mjs` |
@@ -66,3 +66,4 @@ Real screenshot inspection identified four concrete issues that were fixed in so
 2. Locked desktop viewport height (`@media (min-width: 769px)`) so clicking a hospital low in the directory scrolls the sidebar internally without pushing the map, header, or popup out of view.
 3. Positioned the mobile map toolbar in a clean dedicated strip above the map canvas and raised Leaflet popup `autoPanPaddingTopLeft` to `[24, 72]` so popups never sit underneath floating controls on 390px screens.
 4. Added a minimal geometric SVG favicon (`assets/icons/favicon.svg`) to eliminate the browser's `/favicon.ico` HTTP 404 console error.
+5. Anchored `.map-legend` at the bottom-right corner above attribution (`bottom: 34px; right: 12px;`) and removed zoom-animation race conditions in `focusHospital` / `fitHospitals` (`js/map.js`), eliminating popup clipping and legend overlap on narrower `1024x800` and `1280x720` desktop viewports (verified live on Vercel commit `281716a`).

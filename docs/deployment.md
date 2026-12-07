@@ -61,7 +61,7 @@ Key deployment safeguards:
 - **Framework Preset:** `Other` (`"framework": null`); never migrates to Next.js or another framework.
 - **No SPA Catch-All Rewrite:** Missing routes or missing data files return genuine HTTP 404 responses instead of masking errors with `index.html`.
 - **Relative Asset Paths:** All HTML, CSS, JS, and AJAX URLs use `./` relative paths so the site works both at a root domain and under a repository subpath.
-- **Exclusion Rules:** `.vercelignore` and `.gitignore` exclude `tests/`, `docs/`, `scripts/`, `node_modules/`, `.env*`, `.vercel/`, and all private academic files.
+- **Exclusion Rules:** `.vercelignore` and `.gitignore` exclude `tests/`, `docs/`, `node_modules/`, `package.json`, `.env*`, `.vercel/`, and all private academic files; `scripts/` stays available during `buildCommand` (`node scripts/build-static.mjs`) and is excluded from the published `dist/` output directory by allowlist.
 
 ## 4. Connecting GitHub to Vercel (Automatic Deployments)
 
@@ -88,4 +88,20 @@ After a deployment reaches **Ready**:
 
 ## 6. Verification Record
 
-*(Populated in Phase I with the actual verified deployment commit SHA, production URL, and live smoke-test output.)*
+- **Date verified:** 2026-12-07
+- **Hosting Platform:** Vercel (`ali-nawazs-projects` / project `islamabad-hospital-explorer`)
+- **Production URL:** `https://islamabad-hospital-explorer.vercel.app/`
+- **GitHub Integration:** Connected to `AlleyNawaz/islamabad-hospital-explorer` (`main` branch, automatic production deployments enabled)
+- **Initial Successful Production Deployment:** Commit `78209a2` (`fix(deploy): keep build scripts available for Vercel build`)
+- **Automatic Redeployment Verified:** Commit `281716a` (`fix(ui): anchor legend at bottom right and prevent popup clipping`) automatically built and deployed to `https://islamabad-hospital-explorer.vercel.app/` on push to `main` (verified live asset updates in `css/style.css` and `js/map.js`).
+- **Live HTTP & Hygiene Checks (11/11 PASS):**
+  - `GET /` -> HTTP `200` (`text/html`)
+  - `GET /data/hospitals.geojson` -> HTTP `200` (`application/geo+json`, valid `FeatureCollection`, 23 features)
+  - `GET /data/metadata.json` -> HTTP `200` (`application/json`)
+  - `GET /assets/vendor/jquery/jquery-3.8.0.min.js`, `/assets/vendor/leaflet/leaflet.js`, `/assets/icons/favicon.svg` -> HTTP `200`
+  - `GET /data/nonexistent.geojson`, `/scripts/build-static.mjs`, `/tests/e2e/mvp.spec.mjs`, `/docs/PROGRESS.md`, `/package.json` -> genuine HTTP `404`
+- **Live Browser End-to-End Verification (`1440x900`, `1024x800`, `390x844`):**
+  - Initial idle load: 0 markers and 0 hospital AJAX calls before click.
+  - `Load hospitals` -> 23 markers, 23 directory rows, status `23 loaded`, button `Reload data`.
+  - PIMS popup and detail panel unobstructed at `1440x900` and `1024x800` (zero clipping, zero toolbar/legend overlap).
+  - Category filters (`Public` 10, `Private` 12, `Unknown` 1, `All` 23), search (`Shifa` 1), zero-match inline reset, `Data sources` and `Usage guide` dialogs, `Fit results`, `Reset view`, `Legend` toggle, opt-in geolocation (`PIMS` nearest with straight-line disclaimer), `Download GeoJSON` (23 features), non-duplicating reload, and mobile `390x844` List/Map switching (`0px` overflow) all passed with `0` console errors and `0` uncaught page errors.

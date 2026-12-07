@@ -4,14 +4,17 @@ This file tracks actual completed milestones, verification checks, and resume in
 
 ## Current State
 
-- **Active Phase:** Phase H (Documentation) completed; transitioning to Phase I (Allowlisted `dist/` static build, clean run, private submission archive, and authorized Vercel production deployment).
+- **Active Phase:** Phase I (Release, Deployment, and Final Verification) completed.
 - **Repository:** `https://github.com/AlleyNawaz/islamabad-hospital-explorer` (branch `main`)
+- **Verified Production URL:** `https://islamabad-hospital-explorer.vercel.app/` (Vercel static deployment with automatic production deploys from `main`)
 - **Latest Verified Automated Checks:**
   - `npm run validate`: PASS (23 records: 10 Public, 12 Private, 1 Unknown)
   - `npm run test:unit`: 14 / 14 PASS
   - `npm run test:e2e`: 13 / 13 PASS (real Chromium engine)
-  - Real-OSM visual audit across 8 screenshots: 0 console errors, 0 uncaught page errors
-- **Production Deployment:** Ready for Phase I allowlisted build and Vercel deployment.
+  - `node scripts/build-static.mjs`: BUILD PASS (24 allowlisted files in `dist/`, 387.5 KB)
+  - Live Vercel production verification (`https://islamabad-hospital-explorer.vercel.app/`): 11/11 HTTP 200/404 checks PASS, 11/11 interactive browser click-through checks PASS (`1440x900`, `1024x800`, `390x844`), 0 console errors, 0 uncaught page errors
+  - Acceptance checklist `T-001` through `T-030`: 30 / 30 PASS
+  - Requirements traceability `REQ-01` through `REQ-18`: 18 / 18 Verified
 
 ## Completed Phases
 
@@ -21,12 +24,13 @@ This file tracks actual completed milestones, verification checks, and resume in
 - **Phase D (P0 MVP):** Implemented `js/data.js` (`$.ajax()`, atomic validator, HTTPS URL sanitizer), shape-and-color-coded Leaflet markers with safe DOM popups, `js/ui.js`, explicit `Load hospitals` / `Reload data` lifecycle, error/retry, empty state, and stale-refresh retention; verified with Playwright E2E and unit tests.
 - **Phase E (P1 Enhancements):** Added literal search, ownership category filters (`All`, `Public`, `Private`, `Unknown`), synchronized hospital directory, detail panel, GIS toolbar (`Fit results`, `Reset view`, collapsible `Legend`, WGS84 readout), and responsive mobile Map/List tab switcher.
 - **Phase F (P2 Enhancements):** Added pure Haversine straight-line distance (`js/distance.js` + 6 unit tests), opt-in `Use my location` user marker layer and nearest-visible-hospital callout, and RFC 7946 filtered GeoJSON download with ODbL metadata.
-- **Phase G (QA & Antislop Visual Audit):** Ran full unit + E2E suites, inspected 8 real desktop/mobile screenshots, fixed `[hidden]` flex display override, locked desktop viewport height, moved mobile map toolbar above map canvas for unobstructed popups, and added `assets/icons/favicon.svg` (achieving 0 console errors).
-- **Phase H (Documentation):** Completed `README.md`, `docs/architecture.md`, `docs/data-dictionary.md`, `docs/testing-report.md`, `docs/deployment.md`, `docs/demonstration.md`, `docs/viva-guide.md`, and updated `docs/TRACEABILITY.md`.
+- **Phase G (QA & Antislop Visual Audit):** Ran full unit + E2E suites, inspected 8 real desktop/mobile screenshots, fixed `[hidden]` flex display override, locked desktop viewport height, moved mobile map toolbar above map canvas, added `assets/icons/favicon.svg`, and anchored the legend at bottom-right while resolving popup zoom-race clipping (`0` console errors).
+- **Phase H (Documentation):** Completed `README.md`, `docs/architecture.md`, `docs/data-dictionary.md`, `docs/testing-report.md`, `docs/deployment.md`, `docs/demonstration.md`, `docs/viva-guide.md`, and `docs/TRACEABILITY.md`, plus private academic submission report/slides outside the public repository.
+- **Phase I (Release & Deployment):** Configured `scripts/build-static.mjs` and `vercel.json`, connected `AlleyNawaz/islamabad-hospital-explorer` to Vercel (`ali-nawazs-projects`) with automatic production deployments from `main`, verified live HTTPS deployment at `https://islamabad-hospital-explorer.vercel.app/` (including automatic redeployment on commit `281716a`), verified clean checkout startup (`T-025`), and created a verified private submission archive outside the public Git repo.
 
 ## Remaining Phase
 
-- **Phase I (Release & Deployment):** Run `node scripts/build-static.mjs`, verify `dist/` over local HTTP (T-024/T-025), commit `scripts/build-static.mjs` and `vercel.json`, create private submission pack + PDFs + verified archive outside the repo, deploy to Vercel, verify live HTTPS production URL, and update `README.md` / `docs/deployment.md` with the verified live URL.
+- None. All planned phases (A through I) are complete and verified.
 
 ## How to Resume
 
