@@ -23,6 +23,42 @@
     OSM_ATTRIBUTION:
       '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
 
+    DEFAULT_BASEMAP: 'voyager',
+    BASEMAPS: {
+      voyager: {
+        id: 'voyager',
+        label: 'Clean Map',
+        description: 'Muted English-labeled cartography',
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        subdomains: 'abcd',
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+      },
+      osm: {
+        id: 'osm',
+        label: 'OpenStreetMap',
+        description: 'Standard OSM street tiles',
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        subdomains: '',
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+      },
+      dark: {
+        id: 'dark',
+        label: 'Dark Canvas',
+        description: 'Low-glare dark cartography',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        subdomains: 'abcd',
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+      }
+    },
+
+    GITHUB_URL: 'https://github.com/AlleyNawaz/islamabad-hospital-explorer',
+
     // Geographic sanity bounds covering Islamabad Capital Territory (ICT)
     ICT_SANITY_BOUNDS: {
       minLat: 33.45,

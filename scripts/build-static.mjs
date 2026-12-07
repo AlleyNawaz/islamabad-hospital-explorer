@@ -19,6 +19,7 @@ const ALLOWLIST_FILES = [
   'index.html',
   'css/style.css',
   'js/config.js',
+  'js/icons.js',
   'js/data.js',
   'js/distance.js',
   'js/map.js',
