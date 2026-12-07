@@ -139,3 +139,20 @@ test('filterHospitals combines literal query and category with AND semantics wit
   assert.equal(byAlias.length, 1);
   assert.equal(byAlias[0].properties.hospital_id, 'ISB-HOSP-002');
 });
+
+test('buildExportGeoJSON preserves valid RFC 7946 features and ODbL metadata with sanitized filename', () => {
+  const raw = JSON.parse(fs.readFileSync(PROD_GEOJSON_PATH, 'utf8'));
+  const { features } = Data.validateHospitalCollection(raw);
+  const publicOnly = Data.filterHospitals(features, { category: 'Public', query: '' });
+
+  const exported = Data.buildExportGeoJSON(publicOnly, { category: 'Public', query: '' });
+  assert.equal(exported.type, 'FeatureCollection');
+  assert.equal(exported.features.length, 10);
+  assert.equal(exported.metadata.record_count, 10);
+  assert.match(exported.metadata.license, /ODbL/i);
+  assert.equal(Data.buildExportFilename({ category: 'Public', query: '' }), 'islamabad-hospitals-public.geojson');
+  assert.equal(
+    Data.buildExportFilename({ category: 'All', query: '../evil<script>' }),
+    'islamabad-hospitals-all-filtered.geojson'
+  );
+});

@@ -405,6 +405,34 @@
       });
   }
 
+  function exportVisibleGeoJSON() {
+    if (!Array.isArray(state.visibleFeatures) || state.visibleFeatures.length === 0) {
+      return;
+    }
+    var payload = App.Data.buildExportGeoJSON(state.visibleFeatures, {
+      category: state.category,
+      query: state.query
+    });
+    var filename = App.Data.buildExportFilename({
+      category: state.category,
+      query: state.query
+    });
+
+    var blob = new global.Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/geo+json;charset=utf-8'
+    });
+    var objectUrl = global.URL.createObjectURL(blob);
+    var anchor = global.document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    global.document.body.appendChild(anchor);
+    anchor.click();
+    global.document.body.removeChild(anchor);
+    global.setTimeout(function () {
+      global.URL.revokeObjectURL(objectUrl);
+    }, 1000);
+  }
+
   function bindAppControls() {
     // One-time jQuery click binding for primary Load / Reload button
     $('#load-hospitals-btn').on('click', function () {
@@ -484,6 +512,11 @@
 
     $('#clear-location-btn').on('click', function () {
       clearUserLocation();
+    });
+
+    // Download visible validated GeoJSON (excludes user location)
+    $('#export-geojson-btn').on('click', function () {
+      exportVisibleGeoJSON();
     });
   }
 

@@ -305,6 +305,47 @@
     return counts;
   }
 
+  function buildExportGeoJSON(features, filters) {
+    var opts = filters || {};
+    var safeFeatures = Array.isArray(features)
+      ? features.map(function (f) {
+          return {
+            type: 'Feature',
+            geometry: {
+              type: 'Point',
+              coordinates: [f.geometry.coordinates[0], f.geometry.coordinates[1]]
+            },
+            properties: Object.assign({}, f.properties)
+          };
+        })
+      : [];
+
+    return {
+      type: 'FeatureCollection',
+      metadata: {
+        project: 'Islamabad Hospital Explorer',
+        geographic_scope: 'Islamabad Capital Territory (ICT), Pakistan',
+        exported_at: new Date().toISOString(),
+        record_count: safeFeatures.length,
+        filter_category: opts.category || 'All',
+        filter_query: opts.query ? String(opts.query).trim() : '',
+        attribution: 'Map and spatial data (c) OpenStreetMap contributors',
+        license: 'ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)'
+      },
+      features: safeFeatures
+    };
+  }
+
+  function buildExportFilename(filters) {
+    var opts = filters || {};
+    var catSlug = String(opts.category || 'all')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '');
+    var hasQuery = Boolean(opts.query && String(opts.query).trim());
+    var suffix = hasQuery ? catSlug + '-filtered' : catSlug || 'all';
+    return 'islamabad-hospitals-' + suffix + '.geojson';
+  }
+
   /**
    * Loads the external GeoJSON file asynchronously using full jQuery $.ajax().
    * Required by REQ-05: uses GET and dataType: 'json' with a finite timeout.
@@ -337,6 +378,8 @@
     getHospitalById: getHospitalById,
     filterHospitals: filterHospitals,
     computeCategoryCounts: computeCategoryCounts,
+    buildExportGeoJSON: buildExportGeoJSON,
+    buildExportFilename: buildExportFilename,
     requestHospitals: requestHospitals
   };
 

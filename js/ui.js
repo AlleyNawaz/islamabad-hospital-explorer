@@ -416,6 +416,14 @@
   function renderMapControls(state) {
     var hasVisible = Array.isArray(state.visibleFeatures) && state.visibleFeatures.length > 0;
     $('#fit-results-btn').prop('disabled', !hasVisible);
+    var $exportBtn = $('#export-geojson-btn');
+    $exportBtn.prop('disabled', !hasVisible);
+    if (hasVisible) {
+      var isFiltered = state.visibleFeatures.length < state.allFeatures.length;
+      $exportBtn.text(isFiltered ? 'Download filtered GeoJSON' : 'Download GeoJSON');
+    } else {
+      $exportBtn.text('Download GeoJSON');
+    }
   }
 
   function renderPointerCoords(lat, lng, isCenter) {
