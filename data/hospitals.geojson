@@ -1,0 +1,488 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.052529, 33.702269]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-001",
+        "hospital_name": "Pakistan Institute of Medical Sciences (PIMS)",
+        "hospital_type": "Public",
+        "address": "Ibn-e-Sina Road, Sector G-8/3, Islamabad",
+        "aliases": ["PIMS", "Islamabad Hospital", "Pakistan Institute for Medical Sciences"],
+        "sector": "G-8/3",
+        "website": "https://www.pims.gov.pk/",
+        "source_ids": ["SRC-OSM", "SRC-PIMS"],
+        "osm_id": "way/22328601",
+        "coordinate_method": "OSM campus centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "campus_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.082805, 33.721101]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-002",
+        "hospital_name": "Federal Government Polyclinic (FGPC)",
+        "hospital_type": "Public",
+        "address": "Shaheed-e-Millat Road, Sector G-6/2, Islamabad",
+        "aliases": ["Polyclinic", "Poly Clinic Hospital", "FGPC", "Federal Government Services Hospital"],
+        "sector": "G-6/2",
+        "website": "https://www.fgpc.gov.pk/",
+        "source_ids": ["SRC-OSM", "SRC-FGPC"],
+        "osm_id": "node/253018400",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.079988, 33.716609]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-003",
+        "hospital_name": "CDA Capital Hospital",
+        "hospital_type": "Public",
+        "address": "Street 18, Near Melody Market, Sector G-6/2, Islamabad",
+        "aliases": ["CDA Hospital", "Capital Hospital"],
+        "sector": "G-6/2",
+        "website": "https://capitalhosp.gov.pk/",
+        "source_ids": ["SRC-OSM", "SRC-CDA"],
+        "osm_id": "way/23635809",
+        "coordinate_method": "OSM campus centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "campus_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.041906, 33.696326]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-004",
+        "hospital_name": "National Institute of Rehabilitation Medicine (NIRM)",
+        "hospital_type": "Public",
+        "address": "Street 9, Sector G-8/2, Islamabad",
+        "aliases": ["NIRM"],
+        "sector": "G-8/2",
+        "website": "https://www.nhsrc.gov.pk/",
+        "source_ids": ["SRC-OSM", "SRC-NHSRC"],
+        "osm_id": "node/4899052824",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.015869, 33.652225]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-005",
+        "hospital_name": "PAEC General Hospital",
+        "hospital_type": "Public",
+        "address": "Faqir Aipee Road, Sector H-11/4, Islamabad",
+        "aliases": ["PAEC Hospital", "Atomic Energy Hospital"],
+        "sector": "H-11/4",
+        "website": "https://pghi.gov.pk/",
+        "source_ids": ["SRC-OSM", "SRC-PAEC"],
+        "osm_id": "node/4715980289",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.017412, 33.649037]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-006",
+        "hospital_name": "NESCOM Hospital",
+        "hospital_type": "Public",
+        "address": "Faqir Aipee Road, Sector H-11/4, Islamabad",
+        "aliases": ["Islamabad Medical Complex", "IMC Hospital"],
+        "sector": "H-11/4",
+        "website": "https://imchospital.org.pk/",
+        "source_ids": ["SRC-OSM", "SRC-IMC"],
+        "osm_id": "node/2656259979",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.031829, 33.677644]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-007",
+        "hospital_name": "KRL General Hospital",
+        "hospital_type": "Public",
+        "address": "Service Road South, Mauve Area, Sector G-9/1, Islamabad",
+        "aliases": ["KRL Hospital", "Khan Research Laboratories Hospital"],
+        "sector": "G-9/1",
+        "website": null,
+        "source_ids": ["SRC-OSM"],
+        "osm_id": "node/4889677811",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.017044, 33.715618]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-008",
+        "hospital_name": "PAF Hospital",
+        "hospital_type": "Public",
+        "address": "Rashid Minhas Boulevard, Sector E-9, Islamabad",
+        "aliases": ["Pakistan Air Force Hospital", "PAF Hospital Unit 2"],
+        "sector": "E-9",
+        "website": null,
+        "source_ids": ["SRC-OSM"],
+        "osm_id": "node/312719028",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.034346, 33.719892]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-009",
+        "hospital_name": "PNS Hafeez Naval Hospital",
+        "hospital_type": "Public",
+        "address": "Lalak Jan Road, Sector E-8, Islamabad",
+        "aliases": ["PNS Hafeez", "Naval Hospital Islamabad"],
+        "sector": "E-8",
+        "website": null,
+        "source_ids": ["SRC-OSM"],
+        "osm_id": "node/4964168702",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.001669, 33.620856]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-010",
+        "hospital_name": "Social Security Hospital",
+        "hospital_type": "Public",
+        "address": "Service Road South, Sector I-12, Islamabad",
+        "aliases": ["PESSI Hospital Islamabad", "Social Security Hospital I-12"],
+        "sector": "I-12",
+        "website": null,
+        "source_ids": ["SRC-OSM"],
+        "osm_id": "way/432916133",
+        "coordinate_method": "OSM campus centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "campus_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.066548, 33.675943]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-011",
+        "hospital_name": "Shifa International Hospital",
+        "hospital_type": "Private",
+        "address": "Pitras Bukhari Road, Sector H-8/4, Islamabad",
+        "aliases": ["Shifa Hospital", "SIH"],
+        "sector": "H-8/4",
+        "website": "https://www.shifa.com.pk/",
+        "source_ids": ["SRC-OSM", "SRC-SHIFA"],
+        "osm_id": "way/23040333",
+        "coordinate_method": "OSM campus centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "campus_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.011829, 33.697465]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-012",
+        "hospital_name": "Maroof International Hospital",
+        "hospital_type": "Private",
+        "address": "10th Avenue, Sector F-10 Markaz, Islamabad",
+        "aliases": ["Maroof Hospital", "MIH"],
+        "sector": "F-10",
+        "website": "https://maroof.com.pk/",
+        "source_ids": ["SRC-OSM", "SRC-MAROOF"],
+        "osm_id": "way/556277383",
+        "coordinate_method": "OSM building centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [72.973156, 33.625087]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-013",
+        "hospital_name": "Quaid-e-Azam International Hospital",
+        "hospital_type": "Private",
+        "address": "Near Golra Morr, Peshawar Road, Sector H-13, Islamabad",
+        "aliases": ["QIH", "Quaid e Azam Hospital"],
+        "sector": "H-13",
+        "website": "https://www.qih.com.pk/",
+        "source_ids": ["SRC-OSM", "SRC-QIH"],
+        "osm_id": "way/235084098",
+        "coordinate_method": "OSM campus centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "campus_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.072752, 33.718091]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-014",
+        "hospital_name": "Kulsum International Hospital",
+        "hospital_type": "Private",
+        "address": "Service Road West F-6, Blue Area, Islamabad",
+        "aliases": ["KIH", "Kulsum Hospital"],
+        "sector": "Blue Area",
+        "website": "https://kih.com.pk/",
+        "source_ids": ["SRC-OSM", "SRC-KIH"],
+        "osm_id": "node/4954775564",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.041764, 33.710474]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-015",
+        "hospital_name": "Ali Medical Centre",
+        "hospital_type": "Private",
+        "address": "Kohistan Road, Sector F-8 Markaz, Islamabad",
+        "aliases": ["Ali Medical Center", "AMC Islamabad"],
+        "sector": "F-8",
+        "website": "https://alimedical.org/",
+        "source_ids": ["SRC-OSM", "SRC-AMC"],
+        "osm_id": "node/240218764",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.209865, 33.755882]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-016",
+        "hospital_name": "Dr. Akbar Niazi Teaching Hospital",
+        "hospital_type": "Private",
+        "address": "Main Murree Road, Bhara Kahu, Islamabad",
+        "aliases": ["ANTH", "Akbar Niazi Hospital", "IMDC Teaching Hospital"],
+        "sector": "Zone IV (Bhara Kahu)",
+        "website": "https://anth.pk/",
+        "source_ids": ["SRC-OSM", "SRC-ANTH"],
+        "osm_id": "way/1472917062",
+        "coordinate_method": "OSM campus centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "campus_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.050289, 33.696385]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-017",
+        "hospital_name": "Advanced International Hospital",
+        "hospital_type": "Private",
+        "address": "G-8 Markaz Road, Sector G-8 Markaz, Islamabad",
+        "aliases": ["AIH", "Advanced International Hospital G-8"],
+        "sector": "G-8",
+        "website": "https://aih.com.pk/",
+        "source_ids": ["SRC-OSM", "SRC-AIH"],
+        "osm_id": "node/11217189672",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.172651, 33.644800]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-018",
+        "hospital_name": "HBS General Hospital",
+        "hospital_type": "Private",
+        "address": "Lehtrar Road, Khadrepar Link Road, Islamabad",
+        "aliases": ["Hazrat Bari Sarkar General Hospital", "HBS Hospital"],
+        "sector": "Zone IV (Lehtrar Road)",
+        "website": "https://hbs.edu.pk/",
+        "source_ids": ["SRC-OSM", "SRC-HBS"],
+        "osm_id": "node/7417878942",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.015310, 33.676802]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-019",
+        "hospital_name": "Life Care International Hospital",
+        "hospital_type": "Private",
+        "address": "Sawan Road, Sector G-10 Markaz, Islamabad",
+        "aliases": ["Life Care Hospital"],
+        "sector": "G-10",
+        "website": "https://lifecareinternationalhospital.com.pk/",
+        "source_ids": ["SRC-OSM", "SRC-LCIH"],
+        "osm_id": "node/4958569728",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.186195, 33.538218]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-020",
+        "hospital_name": "Riphah International Hospital",
+        "hospital_type": "Private",
+        "address": "Street 06, River Gardens, Islamabad",
+        "aliases": ["Riphah Hospital", "IIMCT Hospital Islamabad"],
+        "sector": "Zone V (River Gardens)",
+        "website": "https://riphahinternational.com/",
+        "source_ids": ["SRC-OSM", "SRC-RIPHAH"],
+        "osm_id": "way/721125084",
+        "coordinate_method": "OSM building centroid",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_centroid"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.063908, 33.722171]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-021",
+        "hospital_name": "Amanat Eye Hospital",
+        "hospital_type": "Private",
+        "address": "Street 62, Sector F-7/4, Islamabad",
+        "aliases": ["Amanat Eye Hospital F-7"],
+        "sector": "F-7",
+        "website": "https://amanathospital.com/",
+        "source_ids": ["SRC-OSM", "SRC-AMANAT"],
+        "osm_id": "node/5091739723",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [72.964119, 33.645296]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-022",
+        "hospital_name": "Anwar Capital Hospital",
+        "hospital_type": "Private",
+        "address": "Street 108, Sector G-13/1, Islamabad",
+        "aliases": ["Anwer Capital Hospital"],
+        "sector": "G-13",
+        "website": "https://ach-hospital.com/",
+        "source_ids": ["SRC-OSM", "SRC-ACH"],
+        "osm_id": "node/6432414579",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [73.004025, 33.673174]
+      },
+      "properties": {
+        "hospital_id": "ISB-HOSP-023",
+        "hospital_name": "Capital Institute of Health Sciences (CIHS)",
+        "hospital_type": "Unknown",
+        "address": "Street 113, Sector G-11, Islamabad",
+        "aliases": ["CIHS"],
+        "sector": "G-11",
+        "website": null,
+        "source_ids": ["SRC-OSM"],
+        "osm_id": "node/6219159985",
+        "coordinate_method": "OSM mapped hospital node",
+        "checked_on": "2026-12-07",
+        "location_precision": "building_point"
+      }
+    }
+  ]
+}

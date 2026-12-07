@@ -1,0 +1,39 @@
+{
+  "project_name": "Islamabad Hospital Explorer",
+  "academic_proposal_title": "Islamabad Hospitals",
+  "geographic_scope": "Islamabad Capital Territory (ICT), Pakistan",
+  "coordinate_reference_system": "WGS84 (EPSG:4326, RFC 7946 [longitude, latitude] order)",
+  "dataset_version": "1.0.0",
+  "build_date": "2026-12-07",
+  "checked_on": "2026-12-07",
+  "record_count": 23,
+  "category_counts": {
+    "Public": 10,
+    "Private": 12,
+    "Unknown": 1
+  },
+  "license": "ODbL 1.0 (OpenStreetMap-derived geographic data); see data/LICENSE.md",
+  "attribution": "Map and spatial data (c) OpenStreetMap contributors",
+  "sources": [
+    {
+      "id": "SRC-OSM",
+      "name": "OpenStreetMap via Nominatim API",
+      "url": "https://www.openstreetmap.org/",
+      "license": "ODbL 1.0",
+      "accessed_on": "2026-12-07"
+    },
+    {
+      "id": "SRC-OFFICIAL-WEB",
+      "name": "Official hospital and ministry websites listed in data/SOURCES.md",
+      "url": "https://www.nhsrc.gov.pk/",
+      "license": "Public reference verification",
+      "accessed_on": "2026-12-07"
+    }
+  ],
+  "caveats": [
+    "Curated educational sample of 23 hospital campuses in Islamabad Capital Territory, not an exhaustive registry.",
+    "Campus centroids and mapped nodes are representative locations rather than exact emergency department entrances.",
+    "Does not indicate real-time bed counts, specialist schedules, or emergency readiness.",
+    "Facilities outside Islamabad Capital Territory (including Rawalpindi) are intentionally excluded."
+  ]
+}
