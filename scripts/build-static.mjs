@@ -54,7 +54,8 @@ const FORBIDDEN_PATH_PATTERNS = [
   /\.zip$/i
 ];
 
-const PRIVATE_ID_PATTERN = /\b(526123|518139|508529|527803)\b/;
+const PRIVATE_ID_PATTERN =
+  /\b(?:cms[\s_-]*id|student[\s_-]*id|reg(?:istration)?[\s_-]*no\.?)\s*[:#-]?\s*\d{5,8}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[0-9A-Za-z]{36}/i;
 const TEXT_EXTENSIONS = new Set(['.html', '.css', '.js', '.json', '.geojson', '.md', '.txt']);
 
 function validateDatasetBeforeBuild() {

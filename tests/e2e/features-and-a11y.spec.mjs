@@ -74,9 +74,10 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
     await stubOsmTiles(page);
     await page.goto('/');
 
-    // Privacy check (T-028): no student CMS IDs in public HTML
+    // Privacy check (T-028): no student ID labels or secret tokens in public HTML
     const bodyHtml = await page.content();
-    expect(bodyHtml).not.toMatch(/\b(526123|518139|508529|527803)\b/);
+    expect(bodyHtml).not.toMatch(/\b(?:cms[\s_-]*id|student[\s_-]*id|reg(?:istration)?[\s_-]*no\.?)\s*[:#-]?\s*\d{5,8}\b/i);
+    expect(bodyHtml).not.toMatch(/-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[0-9A-Za-z]{36}/);
 
     // Open Data sources dialog -> close with Escape -> focus returns to trigger
     await page.locator('#open-sources-btn').click();
