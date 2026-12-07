@@ -83,6 +83,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
@@ -1236,6 +1240,29 @@ select:disabled,
   display: none;
 }
 
+/* Desktop viewport lock: keep map and header fixed while sidebar scrolls internally */
+@media (min-width: 769px) {
+  body {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .workspace {
+    overflow: hidden;
+  }
+
+  .sidebar {
+    overflow-y: auto;
+  }
+
+  .map-stage,
+  .map-canvas {
+    min-height: 0;
+    height: 100%;
+  }
+}
+
 /* Tablet layout */
 @media (max-width: 960px) {
   .workspace {
@@ -1307,7 +1334,10 @@ select:disabled,
     display: none;
   }
 
-  .map-stage,
+  .map-stage {
+    min-height: 440px;
+  }
+
   .map-canvas {
     min-height: 400px;
     height: 58vh;
@@ -1315,20 +1345,27 @@ select:disabled,
   }
 
   .map-toolbar {
-    left: 56px;
-    right: var(--space-2);
-    top: var(--space-2);
+    position: static;
+    justify-content: flex-start;
+    padding: var(--space-2) var(--space-3);
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .map-tool-btn {
+    box-shadow: none;
+    flex: 1 1 auto;
   }
 
   .map-legend {
-    top: 64px;
+    top: 66px;
     right: var(--space-2);
     width: min(215px, calc(100% - 24px));
   }
 
   .tile-warning {
     max-width: calc(100% - 24px);
-    top: 64px;
+    top: 66px;
   }
 
   .app-footer {

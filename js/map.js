@@ -278,10 +278,10 @@
         markerById[id] = layer;
 
         layer.bindPopup(buildPopupContent(feature, distanceKm), {
-          maxWidth: 300,
-          minWidth: 220,
-          autoPanPaddingTopLeft: [24, 24],
-          autoPanPaddingBottomRight: [24, 36]
+          maxWidth: 290,
+          minWidth: 210,
+          autoPanPaddingTopLeft: [24, 72],
+          autoPanPaddingBottomRight: [24, 44]
         });
 
         layer.on('click', function () {
