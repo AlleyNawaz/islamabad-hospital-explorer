@@ -151,6 +151,25 @@
     });
   }
 
+  function setMobileView(viewName) {
+    var normalized = viewName === 'list' ? 'list' : 'map';
+    $('#main-workspace').attr('data-mobile-view', normalized);
+    $('.mobile-tab-btn').each(function () {
+      var $tab = $(this);
+      var isSelected = $tab.attr('data-mobile-tab') === normalized;
+      $tab.toggleClass('is-active', isSelected).attr('aria-selected', isSelected ? 'true' : 'false');
+    });
+    if (normalized === 'map') {
+      global.setTimeout(function () {
+        App.Map.invalidateSize();
+      }, 40);
+    }
+  }
+
+  function isMobileViewport() {
+    return Boolean(global.innerWidth && global.innerWidth <= 768);
+  }
+
   function selectHospital(id, source) {
     if (!id) {
       state.selectedId = null;
@@ -170,7 +189,15 @@
     App.UI.renderDetails(state);
 
     if (source === 'directory') {
-      App.Map.focusHospital(id);
+      if (isMobileViewport()) {
+        setMobileView('map');
+        global.setTimeout(function () {
+          App.Map.invalidateSize();
+          App.Map.focusHospital(id);
+        }, 60);
+      } else {
+        App.Map.focusHospital(id);
+      }
     } else {
       App.Map.setSelectedMarker(id);
       App.UI.scrollSelectedItemIntoView(id);
@@ -337,6 +364,12 @@
       var isHidden = $legend.prop('hidden');
       $legend.prop('hidden', !isHidden);
       $(this).attr('aria-expanded', isHidden ? 'true' : 'false');
+    });
+
+    // Mobile Map/List tab switcher
+    $('.mobile-view-switch').on('click', '.mobile-tab-btn', function () {
+      var targetView = $(this).attr('data-mobile-tab');
+      setMobileView(targetView);
     });
   }
 

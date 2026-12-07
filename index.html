@@ -32,7 +32,7 @@
     </p>
   </div>
 
-  <main id="main-workspace" class="workspace">
+  <main id="main-workspace" class="workspace" data-mobile-view="map">
     <aside id="sidebar-panel" class="sidebar" aria-label="Hospital controls and directory">
       <section class="control-band" aria-labelledby="data-controls-heading">
         <div class="band-header">
@@ -61,6 +61,31 @@
           </button>
         </div>
       </section>
+
+      <div class="mobile-view-switch" role="tablist" aria-label="Mobile workspace view">
+        <button
+          type="button"
+          id="mobile-tab-map"
+          class="mobile-tab-btn is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="map-section"
+          data-mobile-tab="map"
+        >
+          Map view
+        </button>
+        <button
+          type="button"
+          id="mobile-tab-list"
+          class="mobile-tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="directory-body"
+          data-mobile-tab="list"
+        >
+          Hospital list
+        </button>
+      </div>
 
       <section class="filter-band" aria-labelledby="filter-heading">
         <div class="band-header">

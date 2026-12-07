@@ -1183,6 +1183,11 @@ select:disabled,
   border-radius: var(--radius-sm);
 }
 
+/* Mobile tab switcher (hidden on desktop) */
+.mobile-view-switch {
+  display: none;
+}
+
 /* Tablet layout */
 @media (max-width: 960px) {
   .workspace {
@@ -1190,7 +1195,7 @@ select:disabled,
   }
 }
 
-/* Mobile stacked layout with unobstructed map and 44px touch targets */
+/* Mobile stacked layout with unobstructed map, Map/List tabs, and 44px touch targets */
 @media (max-width: 768px) {
   body {
     height: auto;
@@ -1200,7 +1205,10 @@ select:disabled,
     padding: var(--space-3);
   }
 
-  .nav-action-btn {
+  .nav-action-btn,
+  .filter-chip,
+  .map-tool-btn,
+  .detail-close-btn {
     min-height: 44px;
   }
 
@@ -1215,15 +1223,64 @@ select:disabled,
     overflow-y: visible;
   }
 
+  .mobile-view-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mobile-tab-btn {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .mobile-tab-btn.is-active {
+    background-color: var(--color-header-bg);
+    border-color: var(--color-header-bg);
+    color: #FFFFFF;
+  }
+
+  .workspace[data-mobile-view="map"] .filter-band,
+  .workspace[data-mobile-view="map"] .directory-band {
+    display: none;
+  }
+
+  .workspace[data-mobile-view="list"] .map-stage {
+    display: none;
+  }
+
   .map-stage,
   .map-canvas {
-    min-height: 380px;
-    height: 55vh;
-    height: 55dvh;
+    min-height: 400px;
+    height: 58vh;
+    height: 58dvh;
+  }
+
+  .map-toolbar {
+    left: 56px;
+    right: var(--space-2);
+    top: var(--space-2);
+  }
+
+  .map-legend {
+    top: 64px;
+    right: var(--space-2);
+    width: min(215px, calc(100% - 24px));
   }
 
   .tile-warning {
     max-width: calc(100% - 24px);
+    top: 64px;
   }
 
   .app-footer {
