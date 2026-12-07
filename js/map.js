@@ -208,6 +208,19 @@
       .scale({ metric: true, imperial: false, position: 'bottomleft' })
       .addTo(mapInstance);
 
+    mapInstance.on('mousemove', function (event) {
+      if (typeof mapCallbacks.onPointerMove === 'function' && event.latlng) {
+        mapCallbacks.onPointerMove(event.latlng.lat, event.latlng.lng);
+      }
+    });
+
+    mapInstance.on('moveend', function () {
+      if (typeof mapCallbacks.onPointerMove === 'function') {
+        var center = mapInstance.getCenter();
+        mapCallbacks.onPointerMove(center.lat, center.lng, true);
+      }
+    });
+
     return mapInstance;
   }
 

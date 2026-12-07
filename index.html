@@ -115,6 +115,45 @@
     </aside>
 
     <section id="map-section" class="map-stage" aria-label="Interactive Islamabad map">
+      <div class="map-toolbar" role="toolbar" aria-label="Map view controls">
+        <button type="button" id="fit-results-btn" class="map-tool-btn" disabled>
+          Fit results
+        </button>
+        <button type="button" id="reset-view-btn" class="map-tool-btn">
+          Reset view
+        </button>
+        <button
+          type="button"
+          id="toggle-legend-btn"
+          class="map-tool-btn"
+          aria-expanded="true"
+          aria-controls="map-legend"
+        >
+          Legend
+        </button>
+      </div>
+
+      <aside id="map-legend" class="map-legend" aria-label="Map marker legend">
+        <h2 class="legend-title">Marker key</h2>
+        <ul class="legend-list" role="list">
+          <li class="legend-item">
+            <span class="legend-swatch swatch-public" aria-hidden="true">P</span>
+            <span>Public hospital</span>
+          </li>
+          <li class="legend-item">
+            <span class="legend-swatch swatch-private" aria-hidden="true">V</span>
+            <span>Private hospital</span>
+          </li>
+          <li class="legend-item">
+            <span class="legend-swatch swatch-unknown" aria-hidden="true">?</span>
+            <span>Ownership unknown</span>
+          </li>
+        </ul>
+        <p id="map-coord-readout" class="coord-readout tabular-value">
+          Map center (WGS84): 33.68440 N, 73.04790 E
+        </p>
+      </aside>
+
       <div id="tile-warning-banner" class="tile-warning" role="status" aria-live="polite" hidden>
         <p>The background map is temporarily unavailable. Hospital data may still be accessible.</p>
       </div>

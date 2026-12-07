@@ -110,6 +110,7 @@
     App.UI.renderCounts(state);
     App.UI.renderDirectory(state);
     App.UI.renderDetails(state);
+    App.UI.renderMapControls(state);
 
     if (opts.updateMap) {
       App.Map.renderHospitals(state.visibleFeatures, {
@@ -321,6 +322,22 @@
       resetFilters();
       $('#hospital-search-input').trigger('focus');
     });
+
+    // GIS map toolbar buttons
+    $('#fit-results-btn').on('click', function () {
+      App.Map.fitHospitals();
+    });
+
+    $('#reset-view-btn').on('click', function () {
+      App.Map.resetView();
+    });
+
+    $('#toggle-legend-btn').on('click', function () {
+      var $legend = $('#map-legend');
+      var isHidden = $legend.prop('hidden');
+      $legend.prop('hidden', !isHidden);
+      $(this).attr('aria-expanded', isHidden ? 'true' : 'false');
+    });
   }
 
   function getStateSnapshot() {
@@ -347,8 +364,17 @@
       },
       onMarkerSelect: function (hospitalId) {
         selectHospital(hospitalId, 'marker');
+      },
+      onPointerMove: function (lat, lng, isCenter) {
+        App.UI.renderPointerCoords(lat, lng, isCenter);
       }
     });
+
+    // Collapse legend by default on narrow mobile screens so map canvas stays unobstructed
+    if (global.innerWidth && global.innerWidth <= 768) {
+      $('#map-legend').prop('hidden', true);
+      $('#toggle-legend-btn').attr('aria-expanded', 'false');
+    }
 
     syncViews({ updateMap: false });
 

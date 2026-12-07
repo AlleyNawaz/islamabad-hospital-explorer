@@ -357,12 +357,24 @@
     }
   }
 
+  function renderMapControls(state) {
+    var hasVisible = Array.isArray(state.visibleFeatures) && state.visibleFeatures.length > 0;
+    $('#fit-results-btn').prop('disabled', !hasVisible);
+  }
+
+  function renderPointerCoords(lat, lng, isCenter) {
+    var prefix = isCenter ? 'Map center (WGS84): ' : 'Map pointer (WGS84): ';
+    $('#map-coord-readout').text(prefix + lat.toFixed(5) + ' N, ' + lng.toFixed(5) + ' E');
+  }
+
   App.UI = {
     renderStatus: renderStatus,
     renderFilters: renderFilters,
     renderCounts: renderCounts,
     renderDirectory: renderDirectory,
     renderDetails: renderDetails,
+    renderMapControls: renderMapControls,
+    renderPointerCoords: renderPointerCoords,
     scrollSelectedItemIntoView: scrollSelectedItemIntoView
   };
 
