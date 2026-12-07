@@ -1,0 +1,38 @@
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Private academic and prompt materials (never publish)
+private-submission/
+private/
+prompts/
+qa/
+*Prompt*.md
+CORE-PROMPT.md
+START-HERE.md
+WebTech Project Proposal.pdf
+*Prompt*Pack*.zip
+local-worklog.md
+docs/local-worklog.md
+
+# Generated test artifacts and archives
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+*.zip
+*.tar.gz
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/*.log

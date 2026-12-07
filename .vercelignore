@@ -1,0 +1,27 @@
+# Exclude development, test, documentation, and private files from Vercel deployment
+.git/
+.gitignore
+.vercel/
+.env
+.env.*
+node_modules/
+private-submission/
+private/
+prompts/
+qa/
+tests/
+docs/
+scripts/
+*Prompt*.md
+CORE-PROMPT.md
+START-HERE.md
+WebTech Project Proposal.pdf
+*Prompt*Pack*.zip
+package.json
+package-lock.json
+playwright.config.*
+.DS_Store
+test-results/
+playwright-report/
+*.zip
+*.tar.gz
