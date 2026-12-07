@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Islamabad Hospital Explorer | Interactive Web GIS</title>
+  <meta name="description" content="Interactive Web GIS explorer of source-checked hospital locations in Islamabad Capital Territory, Pakistan.">
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to map and hospital directory</a>
+
+  <header class="app-header">
+    <div class="header-brand">
+      <h1 class="brand-title">Islamabad Hospital Explorer</h1>
+      <p class="brand-subtitle">Interactive Healthcare Location Map</p>
+    </div>
+    <nav class="header-nav" aria-label="Reference dialogs">
+      <button type="button" class="nav-action-btn" id="open-sources-btn" aria-haspopup="dialog" aria-controls="sources-dialog">
+        Data sources
+      </button>
+      <button type="button" class="nav-action-btn" id="open-help-btn" aria-haspopup="dialog" aria-controls="help-dialog">
+        Usage guide
+      </button>
+    </nav>
+  </header>
+
+  <div id="file-protocol-warning" class="protocol-warning" role="alert" hidden>
+    <p>
+      This page was opened directly via <code>file://</code>. Browser security policies can block AJAX requests to local GeoJSON files. Start a local HTTP server (for example, <code>python3 -m http.server 8000 --bind 127.0.0.1</code>) and open <code>http://127.0.0.1:8000/</code>.
+    </p>
+  </div>
+
+  <main id="main-workspace" class="workspace">
+    <aside id="sidebar-panel" class="sidebar" aria-label="Hospital controls and directory">
+      <section class="control-band" aria-labelledby="data-controls-heading">
+        <div class="band-header">
+          <h2 id="data-controls-heading" class="band-title">Hospital dataset</h2>
+          <span id="dataset-badge" class="state-tag" data-state="idle">Not loaded</span>
+        </div>
+
+        <p class="band-lead">
+          Request the external GeoJSON hospital dataset on demand using jQuery AJAX without reloading the page.
+        </p>
+
+        <div class="primary-actions">
+          <button type="button" id="load-hospitals-btn" class="btn btn-primary">
+            Load hospitals
+          </button>
+        </div>
+
+        <div id="status-banner" class="status-banner" data-tone="neutral" role="status" aria-live="polite">
+          <p id="status-text" class="status-text">Load hospital locations to explore the map.</p>
+          <p id="status-meta" class="status-meta" hidden></p>
+        </div>
+
+        <div id="error-action-row" class="error-actions" hidden>
+          <button type="button" id="retry-load-btn" class="btn btn-secondary">
+            Try again
+          </button>
+        </div>
+      </section>
+
+      <section class="directory-band" aria-labelledby="directory-heading">
+        <div class="band-header">
+          <h2 id="directory-heading" class="band-title">Hospital directory</h2>
+          <span id="result-count" class="count-readout" aria-live="polite"></span>
+        </div>
+        <div id="directory-body" class="directory-body">
+          <p class="directory-placeholder">
+            Hospital records appear here after you select <strong>Load hospitals</strong>.
+          </p>
+        </div>
+      </section>
+    </aside>
+
+    <section id="map-section" class="map-stage" aria-label="Interactive Islamabad map">
+      <div id="tile-warning-banner" class="tile-warning" role="status" aria-live="polite" hidden>
+        <p>The background map is temporarily unavailable. Hospital data may still be accessible.</p>
+      </div>
+      <div
+        id="hospital-map"
+        class="map-canvas"
+        role="region"
+        aria-label="Interactive Leaflet map of Islamabad Capital Territory"
+      ></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p class="footer-notice">
+      Educational location explorer. Information may be incomplete or outdated. Confirm details directly with the hospital. Not an emergency dispatch or medical advice service.
+    </p>
+    <p class="footer-credit">
+      Academic Web GIS Project (Islamabad Hospitals, CS-343 Web Technologies)
+    </p>
+  </footer>
+
+  <dialog id="sources-dialog" class="info-dialog" aria-labelledby="sources-dialog-title">
+    <div class="dialog-header">
+      <h2 id="sources-dialog-title">Data sources and attribution</h2>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close data sources dialog">
+        Close
+      </button>
+    </div>
+    <div class="dialog-body">
+      <h3>Basemap tiles</h3>
+      <p>
+        Background map tiles are served directly from OpenStreetMap (<code>tile.openstreetmap.org</code>) under the Open Database License (ODbL 1.0). Attribution remains visible on the map canvas at all viewport sizes.
+      </p>
+
+      <h3>Hospital location dataset</h3>
+      <p>
+        Hospital points are stored locally in <code>data/hospitals.geojson</code> (RFC 7946 GeoJSON) and loaded asynchronously via jQuery <code>$.ajax()</code>. Geographic coverage is limited to verified hospital campuses within Islamabad Capital Territory (ICT), Pakistan.
+      </p>
+
+      <h3>Scope and limitations</h3>
+      <ul>
+        <li>Educational sample of hospital campuses in Islamabad; not an exhaustive national health registry.</li>
+        <li>Does not provide bed counts, real-time availability, appointment booking, or emergency routing.</li>
+        <li>Ownership categories are restricted to Public, Private, or Unknown based on documented public sources.</li>
+        <li>Confirm facility details and emergency services directly with the hospital.</li>
+      </ul>
+
+      <h3>Software notices</h3>
+      <p>
+        Built with HTML5, CSS3, vanilla JavaScript, pinned full jQuery 3.8.0 (MIT License), and Leaflet 1.9.4 (BSD 2-Clause License). Full source and dataset registers are maintained in <code>data/SOURCES.md</code> and <code>THIRD_PARTY_NOTICES.md</code>.
+      </p>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" class="info-dialog" aria-labelledby="help-dialog-title">
+    <div class="dialog-header">
+      <h2 id="help-dialog-title">Usage guide and keyboard navigation</h2>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close usage guide dialog">
+        Close
+      </button>
+    </div>
+    <div class="dialog-body">
+      <h3>How the map loads data</h3>
+      <p>
+        When the page opens, only the OpenStreetMap basemap centered on Islamabad is initialized. No hospital data is fetched automatically. Select <strong>Load hospitals</strong> to send an asynchronous HTTP GET request for <code>data/hospitals.geojson</code> and plot validated markers without refreshing the page.
+      </p>
+
+      <h3>Keyboard controls</h3>
+      <ul>
+        <li>Use <code>Tab</code> and <code>Shift+Tab</code> to move through header actions, dataset controls, and directory items.</li>
+        <li>Press <code>Enter</code> or <code>Space</code> to activate buttons or select a hospital from the directory.</li>
+        <li>Press <code>Escape</code> to close open dialogs or dismiss an open map popup.</li>
+        <li>When the map canvas is focused, use arrow keys to pan and <code>+</code> / <code>-</code> keys to zoom.</li>
+      </ul>
+
+      <h3>Running locally</h3>
+      <p>
+        Serve the project over local HTTP (such as <code>python3 -m http.server 8000 --bind 127.0.0.1</code>) rather than opening <code>index.html</code> via <code>file://</code> so AJAX requests succeed consistently.
+      </p>
+    </div>
+  </dialog>
+
+  <script defer src="./assets/vendor/jquery/jquery-3.8.0.min.js"></script>
+  <script defer src="./assets/vendor/leaflet/leaflet.js"></script>
+  <script defer src="./js/config.js"></script>
+  <script defer src="./js/map.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>
