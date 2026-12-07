@@ -1,11 +1,33 @@
 /*
- * Application entry point and lifecycle coordinator for Islamabad Hospital Explorer.
- * Initializes the map before any hospital data request and binds UI interactions via jQuery.
+ * Application controller for Islamabad Hospital Explorer.
+ * Coordinates explicit state transitions, jQuery event binding, AJAX lifecycle,
+ * atomic validation, Leaflet rendering, and accessible dialogs.
  */
 (function (global, $) {
   'use strict';
 
   var App = global.IslamabadHospitals || {};
+
+  var state = {
+    status: 'idle', // idle | loading | refreshing | ready | empty | error | stale
+    allFeatures: [],
+    visibleFeatures: [],
+    query: '',
+    category: 'All',
+    selectedId: null,
+    activeRequest: null,
+    requestGeneration: 0,
+    lastLoadedAt: null,
+    lastErrorMessage: null,
+    tileStatus: 'idle',
+    userLocation: null,
+    distancesById: null,
+    nearestHospitalId: null
+  };
+
+  function getCopy() {
+    return (App.Config && App.Config.COPY) || {};
+  }
 
   function openDialog($dialog, triggerEl) {
     var dialogEl = $dialog.get(0);
@@ -70,12 +92,9 @@
   }
 
   function updateTileWarning(tileStatus) {
+    state.tileStatus = tileStatus;
     var $warning = $('#tile-warning-banner');
-    if (tileStatus === 'error') {
-      $warning.prop('hidden', false);
-    } else {
-      $warning.prop('hidden', true);
-    }
+    $warning.prop('hidden', tileStatus !== 'error');
   }
 
   function checkProtocolWarning() {
@@ -84,15 +103,215 @@
     }
   }
 
+  function syncViews(options) {
+    var opts = options || {};
+    App.UI.renderStatus(state);
+    App.UI.renderCounts(state);
+    App.UI.renderDirectory(state);
+    App.UI.renderDetails(state);
+
+    if (opts.updateMap) {
+      App.Map.renderHospitals(state.visibleFeatures, {
+        selectedId: state.selectedId,
+        distancesById: state.distancesById
+      });
+    }
+
+    if (opts.fitMap && state.visibleFeatures.length > 0) {
+      App.Map.fitHospitals();
+    }
+  }
+
+  function applyFilters(options) {
+    var opts = options || {};
+    state.visibleFeatures = App.Data.filterHospitals(state.allFeatures, {
+      query: state.query,
+      category: state.category
+    });
+
+    if (state.selectedId && !App.Data.getHospitalById(state.visibleFeatures, state.selectedId)) {
+      state.selectedId = null;
+    }
+
+    syncViews({
+      updateMap: true,
+      fitMap: Boolean(opts.fitMap)
+    });
+  }
+
+  function selectHospital(id, source) {
+    if (!id) {
+      state.selectedId = null;
+      App.Map.setSelectedMarker(null);
+      App.UI.renderDirectory(state);
+      App.UI.renderDetails(state);
+      return;
+    }
+
+    var match = App.Data.getHospitalById(state.visibleFeatures, id);
+    if (!match) {
+      return;
+    }
+
+    state.selectedId = id;
+    App.UI.renderDirectory(state);
+    App.UI.renderDetails(state);
+
+    if (source === 'directory') {
+      App.Map.focusHospital(id);
+    } else {
+      App.Map.setSelectedMarker(id);
+      App.UI.scrollSelectedItemIntoView(id);
+    }
+  }
+
+  function classifyRequestError(xhr, textStatus) {
+    var copy = getCopy();
+    if (textStatus === 'parsererror') {
+      return copy.INVALID_DATA;
+    }
+    if (xhr && xhr.status === 404) {
+      return copy.REQUEST_ERROR;
+    }
+    return copy.REQUEST_ERROR;
+  }
+
+  /**
+   * Loads (or reloads) hospital GeoJSON via jQuery $.ajax().
+   * Guards against duplicate concurrent requests and stale callbacks using requestGeneration.
+   */
+  function loadHospitals(options) {
+    var opts = options || {};
+    if (state.activeRequest) {
+      return;
+    }
+
+    var hasPreviousValidData = state.allFeatures.length > 0;
+    var isFirstSuccessfulLoad = !hasPreviousValidData;
+
+    state.requestGeneration += 1;
+    var currentGeneration = state.requestGeneration;
+    state.lastErrorMessage = null;
+    state.status = hasPreviousValidData ? 'refreshing' : 'loading';
+    syncViews({ updateMap: false });
+
+    var jqXhr;
+    try {
+      jqXhr = App.Data.requestHospitals({
+        forceReload: Boolean(opts.forceReload || hasPreviousValidData)
+      });
+    } catch (syncError) {
+      state.lastErrorMessage = getCopy().REQUEST_ERROR;
+      state.status = hasPreviousValidData ? 'stale' : 'error';
+      syncViews({ updateMap: false });
+      return;
+    }
+
+    state.activeRequest = jqXhr;
+
+    jqXhr
+      .done(function (rawPayload) {
+        if (currentGeneration !== state.requestGeneration) {
+          return;
+        }
+        try {
+          var validated = App.Data.validateHospitalCollection(rawPayload);
+          state.allFeatures = validated.features;
+          state.lastLoadedAt = new Date().toISOString();
+          state.lastErrorMessage = null;
+
+          if (validated.features.length === 0) {
+            state.visibleFeatures = [];
+            state.selectedId = null;
+            state.status = 'empty';
+            App.Map.clearHospitals();
+            syncViews({ updateMap: false });
+            return;
+          }
+
+          state.status = 'ready';
+          applyFilters({ fitMap: isFirstSuccessfulLoad });
+        } catch (validationError) {
+          if (global.console && typeof global.console.warn === 'function') {
+            global.console.warn('Hospital dataset validation failed:', validationError.message);
+          }
+          state.lastErrorMessage = getCopy().INVALID_DATA;
+          state.status = hasPreviousValidData ? 'stale' : 'error';
+          syncViews({ updateMap: false });
+        }
+      })
+      .fail(function (xhr, textStatus) {
+        if (currentGeneration !== state.requestGeneration || textStatus === 'abort') {
+          return;
+        }
+        if (global.console && typeof global.console.warn === 'function') {
+          global.console.warn('Hospital AJAX request failed:', textStatus, xhr ? xhr.status : 0);
+        }
+        state.lastErrorMessage = classifyRequestError(xhr, textStatus);
+        state.status = hasPreviousValidData ? 'stale' : 'error';
+        syncViews({ updateMap: false });
+      })
+      .always(function () {
+        if (state.activeRequest === jqXhr) {
+          state.activeRequest = null;
+        }
+        if (currentGeneration === state.requestGeneration) {
+          App.UI.renderStatus(state);
+        }
+      });
+  }
+
+  function bindAppControls() {
+    // One-time jQuery click binding for primary Load / Reload button
+    $('#load-hospitals-btn').on('click', function () {
+      loadHospitals({ forceReload: state.allFeatures.length > 0 });
+    });
+
+    // Retry button shown on network/validation failure or stale refresh
+    $('#retry-load-btn').on('click', function () {
+      loadHospitals({ forceReload: true });
+    });
+
+    // Delegated click handler on stable directory container (bound once)
+    $('#directory-body').on('click', '.hospital-item-btn', function () {
+      var hospitalId = $(this).attr('data-hospital-id');
+      selectHospital(hospitalId, 'directory');
+    });
+
+    // Delegated close button inside selected hospital details panel
+    $('#selected-detail-panel').on('click', '#clear-selection-btn', function () {
+      selectHospital(null, 'detail');
+    });
+  }
+
+  function getStateSnapshot() {
+    return {
+      status: state.status,
+      totalCount: state.allFeatures.length,
+      visibleCount: state.visibleFeatures.length,
+      selectedId: state.selectedId,
+      query: state.query,
+      category: state.category,
+      tileStatus: state.tileStatus,
+      lastLoadedAt: state.lastLoadedAt
+    };
+  }
+
   function initApp() {
     checkProtocolWarning();
     bindDialogControls();
+    bindAppControls();
 
     App.Map.initMap('hospital-map', {
       onTileStatusChange: function (status) {
         updateTileWarning(status);
+      },
+      onMarkerSelect: function (hospitalId) {
+        selectHospital(hospitalId, 'marker');
       }
     });
+
+    syncViews({ updateMap: false });
 
     $(global).on('resize', function () {
       App.Map.invalidateSize();
@@ -100,7 +319,11 @@
   }
 
   App.Main = {
-    initApp: initApp
+    initApp: initApp,
+    loadHospitals: loadHospitals,
+    selectHospital: selectHospital,
+    applyFilters: applyFilters,
+    getStateSnapshot: getStateSnapshot
   };
 
   global.IslamabadHospitals = App;
