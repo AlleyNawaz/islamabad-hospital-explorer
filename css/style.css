@@ -1866,7 +1866,8 @@ select:disabled,
   border-radius: var(--radius-sm);
 }
 
-/* Mobile tab switcher (hidden on desktop) */
+/* Mobile sheet header (hidden on desktop) */
+.mobile-sheet-bar,
 .mobile-view-switch {
   display: none;
 }
@@ -1895,22 +1896,24 @@ select:disabled,
 }
 
 /* Tablet layout */
-@media (max-width: 960px) {
+@media (max-width: 1024px) and (min-width: 769px) {
   .workspace {
-    grid-template-columns: 310px minmax(0, 1fr);
+    grid-template-columns: 316px minmax(0, 1fr);
   }
 }
 
-/* Mobile stacked layout with unobstructed map, Map/List tabs, and 44px touch targets */
+/* Mobile map-first layout with expandable bottom sheet drawer */
 @media (max-width: 768px) {
   body {
-    height: auto;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
   }
 
   .app-header {
     height: 52px;
     flex-basis: 52px;
-    padding: 0 10px;
+    padding: 0 12px;
   }
 
   .brand-title {
@@ -1918,128 +1921,216 @@ select:disabled,
   }
 
   .nav-link {
+    min-height: 36px;
     padding: 0 7px;
     font-size: 0.75rem;
   }
 
   .nav-link-label,
   .nav-sep,
-  #nav-explore-btn {
-    display: none;
-  }
-
-  .btn-load,
-  .icon-action-btn,
-  .filter-chip,
-  .map-tool-btn,
-  .detail-close-btn {
-    min-height: 44px;
-  }
-
-  .icon-action-btn {
-    min-width: 44px;
+  #nav-explore-btn,
+  .desktop-only-btn,
+  .map-reopen-btn,
+  .map-idle-overlay {
+    display: none !important;
   }
 
   .workspace {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    height: calc(100vh - 52px);
+    height: calc(100dvh - 52px);
+    overflow: hidden;
   }
 
+  /* Map fills 100% of mobile workspace behind the bottom sheet */
+  .map-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .map-canvas {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .map-control-dock {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .dock-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .basemap-popover {
+    top: 140px;
+    right: 54px;
+    width: 210px;
+  }
+
+  /* Keep scale bar and OSM attribution clearly visible above the collapsed bottom sheet */
+  .leaflet-bottom {
+    bottom: 122px !important;
+  }
+
+  .map-legend {
+    bottom: 164px;
+    left: 10px;
+    width: min(190px, calc(100% - 70px));
+  }
+
+  .tile-warning {
+    max-width: calc(100% - 68px);
+    left: 10px;
+    transform: none;
+    top: 10px;
+  }
+
+  /* Expandable bottom sheet drawer */
   .sidebar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 800;
+    width: 100%;
     border-right: 0;
+    border-top: 1px solid var(--color-border-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.16);
+    background-color: var(--color-surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 78%;
+    transition: height 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .mobile-sheet-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 12px 8px;
     border-bottom: 1px solid var(--color-border);
-    overflow-y: visible;
+    background-color: var(--color-surface);
+    flex: 0 0 auto;
+  }
+
+  .sheet-handle-btn {
+    width: 100%;
+    height: 20px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet-pill {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background-color: var(--color-border-strong);
   }
 
   .mobile-view-switch {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    background-color: var(--color-canvas);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .mobile-tab-btn {
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    font-family: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-ink);
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    gap: 4px;
+    width: 100%;
+    margin-top: 4px;
+    padding: 3px;
+    background-color: var(--color-surface-subtle);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
   }
 
+  .mobile-tab-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+  }
+
   .mobile-tab-btn.is-active {
-    background-color: var(--color-header-bg);
-    border-color: var(--color-header-bg);
-    color: #FFFFFF;
-  }
-
-  .desktop-only-btn {
-    display: none;
-  }
-
-  .workspace[data-mobile-view="map"] .directory-subheader,
-  .workspace[data-mobile-view="map"] .sidebar-scroll-pane {
-    display: none;
-  }
-
-  .workspace[data-mobile-view="list"] .map-stage {
-    display: none;
-  }
-
-  .map-stage {
-    min-height: 440px;
-  }
-
-  .map-canvas {
-    min-height: 400px;
-    height: 58vh;
-    height: 58dvh;
-  }
-
-  .map-toolbar {
-    position: static;
-    justify-content: flex-start;
-    padding: var(--space-2) var(--space-3);
     background-color: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
+    border-color: var(--color-border);
+    color: var(--color-ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
-  .map-tool-btn {
-    box-shadow: none;
-    flex: 1 1 auto;
-  }
-
-  .map-legend {
-    top: auto;
-    bottom: 34px;
-    right: var(--space-2);
-    width: min(215px, calc(100% - 24px));
-  }
-
-  .sidebar-command-row {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .map-idle-overlay {
-    padding: 5px 5px 5px 10px;
+  .sidebar-top {
+    padding: 8px 12px;
     gap: 8px;
   }
 
-  .idle-overlay-text {
-    font-size: 0.75rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .sidebar-command-row {
+    flex-wrap: nowrap;
+    gap: 6px;
   }
 
-  .tile-warning {
-    max-width: calc(100% - 24px);
-    top: 12px;
+  .btn-load {
+    min-height: 44px;
+  }
+
+  .icon-action-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .filter-chip {
+    min-height: 36px;
+  }
+
+  /* Peek state: compact thumb-level bar leaving ~75-80% screen as unobstructed map */
+  .workspace[data-sheet-state="peek"] .sidebar {
+    height: auto;
+  }
+
+  .workspace[data-sheet-state="peek"] .search-field,
+  .workspace[data-sheet-state="peek"] .filter-bar-row,
+  .workspace[data-sheet-state="peek"] .directory-subheader,
+  .workspace[data-sheet-state="peek"] .sidebar-scroll-pane,
+  .workspace[data-sheet-state="peek"] .location-status-wrap {
+    display: none;
+  }
+
+  .workspace[data-sheet-state="peek"] .status-banner[data-tone="neutral"],
+  .workspace[data-sheet-state="peek"] .status-banner[data-tone="success"] {
+    display: none;
+  }
+
+  /* Open state: expanded bottom sheet for browsing directory, filters, and details */
+  .workspace[data-sheet-state="open"] .sidebar {
+    height: 76%;
+  }
+
+  .workspace[data-sheet-state="open"] .sidebar-scroll-pane {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Hide status badge on ultra-narrow 320px viewports so buttons never wrap or overflow */
+@media (max-width: 360px) {
+  .sidebar-command-row .state-tag {
+    display: none;
   }
 }
 

@@ -80,6 +80,43 @@
 
   <main id="main-workspace" class="workspace" data-mobile-view="map" data-sheet-state="peek">
     <aside id="sidebar-panel" class="sidebar" aria-label="Hospital explorer panel">
+      <div class="mobile-sheet-bar">
+        <button
+          type="button"
+          id="mobile-sheet-toggle"
+          class="sheet-handle-btn"
+          aria-expanded="false"
+          aria-controls="directory-body"
+          aria-label="Expand or collapse hospital drawer"
+        >
+          <span class="sheet-pill" aria-hidden="true"></span>
+        </button>
+        <div class="mobile-view-switch" role="tablist" aria-label="Mobile workspace view">
+          <button
+            type="button"
+            id="mobile-tab-map"
+            class="mobile-tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="map-section"
+            data-mobile-tab="map"
+          >
+            Map
+          </button>
+          <button
+            type="button"
+            id="mobile-tab-list"
+            class="mobile-tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="directory-body"
+            data-mobile-tab="list"
+          >
+            Directory
+          </button>
+        </div>
+      </div>
+
       <div class="sidebar-top">
         <div class="sidebar-command-row">
           <button type="button" id="load-hospitals-btn" class="btn btn-primary btn-load">
@@ -187,31 +224,6 @@
             Clear location
           </button>
         </div>
-      </div>
-
-      <div class="mobile-view-switch" role="tablist" aria-label="Mobile workspace view">
-        <button
-          type="button"
-          id="mobile-tab-map"
-          class="mobile-tab-btn is-active"
-          role="tab"
-          aria-selected="true"
-          aria-controls="map-section"
-          data-mobile-tab="map"
-        >
-          Map
-        </button>
-        <button
-          type="button"
-          id="mobile-tab-list"
-          class="mobile-tab-btn"
-          role="tab"
-          aria-selected="false"
-          aria-controls="directory-body"
-          data-mobile-tab="list"
-        >
-          Directory
-        </button>
       </div>
 
       <div class="directory-subheader">

@@ -319,7 +319,11 @@
 
   function setMobileView(viewName) {
     var normalized = viewName === 'list' ? 'list' : 'map';
-    $('#main-workspace').attr('data-mobile-view', normalized);
+    var sheetState = normalized === 'list' ? 'open' : 'peek';
+    $('#main-workspace')
+      .attr('data-mobile-view', normalized)
+      .attr('data-sheet-state', sheetState);
+    $('#mobile-sheet-toggle').attr('aria-expanded', sheetState === 'open' ? 'true' : 'false');
     $('.mobile-tab-btn').each(function () {
       var $tab = $(this);
       var isSelected = $tab.attr('data-mobile-tab') === normalized;
@@ -328,7 +332,7 @@
     if (normalized === 'map') {
       global.setTimeout(function () {
         App.Map.invalidateSize();
-      }, 40);
+      }, 60);
     }
   }
 
@@ -737,10 +741,22 @@
 
     $(global.document).on('fullscreenchange webkitfullscreenchange', updateFullscreenUi);
 
-    // Mobile Map/List tab switcher
+    // Mobile bottom sheet handle toggle & Map/Directory tabs
+    $('#mobile-sheet-toggle').on('click', function () {
+      var current = $('#main-workspace').attr('data-sheet-state');
+      setMobileView(current === 'open' ? 'map' : 'list');
+    });
+
     $('.mobile-view-switch').on('click', '.mobile-tab-btn', function () {
       var targetView = $(this).attr('data-mobile-tab');
       setMobileView(targetView);
+    });
+
+    // Open mobile drawer when focusing search input
+    $('#hospital-search-input').on('focus', function () {
+      if (isMobileViewport() && $('#main-workspace').attr('data-sheet-state') !== 'open') {
+        setMobileView('list');
+      }
     });
 
     // Opt-in browser location controls (never requested automatically)
