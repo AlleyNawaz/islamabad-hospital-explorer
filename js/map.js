@@ -280,8 +280,9 @@
         layer.bindPopup(buildPopupContent(feature, distanceKm), {
           maxWidth: 290,
           minWidth: 210,
-          autoPanPaddingTopLeft: [24, 72],
-          autoPanPaddingBottomRight: [24, 44]
+          autoPan: true,
+          autoPanPaddingTopLeft: global.L.point(24, 76),
+          autoPanPaddingBottomRight: global.L.point(24, 48)
         });
 
         layer.on('click', function () {
@@ -325,10 +326,23 @@
     var marker = markerById[id];
     var targetZoom = Math.max(mapInstance.getZoom(), App.Config.MAP_SINGLE_FOCUS_ZOOM);
     setSelectedMarker(id);
-    mapInstance.setView(marker.getLatLng(), targetZoom, {
-      animate: !prefersReducedMotion()
-    });
-    marker.openPopup();
+
+    function applyFocus() {
+      if (!mapInstance || !markerById[id]) {
+        return;
+      }
+      mapInstance.stop();
+      mapInstance.setView(marker.getLatLng(), targetZoom, {
+        animate: false
+      });
+      marker.openPopup();
+    }
+
+    if (mapInstance._animatingZoom) {
+      mapInstance.once('zoomend', applyFocus);
+    } else {
+      applyFocus();
+    }
     return true;
   }
 
@@ -342,8 +356,9 @@
     }
     if (ids.length === 1) {
       var singleMarker = markerById[ids[0]];
+      mapInstance.stop();
       mapInstance.setView(singleMarker.getLatLng(), App.Config.MAP_SINGLE_FOCUS_ZOOM, {
-        animate: !prefersReducedMotion()
+        animate: false
       });
       return true;
     }
@@ -351,10 +366,11 @@
     if (!bounds || !bounds.isValid()) {
       return false;
     }
+    mapInstance.stop();
     mapInstance.fitBounds(bounds, {
       padding: [36, 36],
       maxZoom: App.Config.MAP_SINGLE_FOCUS_ZOOM,
-      animate: !prefersReducedMotion()
+      animate: false
     });
     return true;
   }
