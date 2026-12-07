@@ -530,6 +530,158 @@ select:disabled,
   outline-offset: -3px;
 }
 
+/* Shape-differentiated hospital category markers (color + shape + glyph) */
+.hospital-marker-icon {
+  background: transparent;
+  border: 0;
+}
+
+.hospital-marker-icon .marker-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(18, 58, 54, 0.34);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.marker-public .marker-badge {
+  background-color: var(--cat-public-solid);
+  border-radius: 5px;
+}
+
+.marker-private .marker-badge {
+  background-color: var(--cat-private-solid);
+  border-radius: 50%;
+}
+
+.marker-unknown .marker-badge {
+  background-color: var(--cat-unknown-solid);
+  border-radius: 3px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.hospital-marker-icon.is-selected .marker-badge {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 3px #123A36, 0 4px 10px rgba(18, 58, 54, 0.38);
+}
+
+/* Safe hospital popup layout */
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-overlay);
+}
+
+.leaflet-popup-content {
+  margin: var(--space-3);
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  line-height: 1.45;
+}
+
+.hospital-popup {
+  min-width: 210px;
+}
+
+.popup-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-2);
+}
+
+.popup-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  word-break: break-word;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+
+.category-public {
+  background-color: var(--cat-public-bg);
+  color: var(--cat-public-fg);
+  border-color: var(--cat-public-border);
+}
+
+.category-private {
+  background-color: var(--cat-private-bg);
+  color: var(--cat-private-fg);
+  border-color: var(--cat-private-border);
+}
+
+.category-unknown {
+  background-color: var(--cat-unknown-bg);
+  color: var(--cat-unknown-fg);
+  border-color: var(--cat-unknown-border);
+}
+
+.popup-meta {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+
+.popup-meta-row {
+  display: grid;
+  gap: 1px;
+}
+
+.popup-meta dt {
+  font-weight: 600;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.popup-meta dd {
+  margin: 0;
+  color: var(--color-ink);
+  word-break: break-word;
+}
+
+.tabular-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.popup-actions {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.popup-link {
+  display: inline-block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.popup-link:hover {
+  color: var(--color-primary-hover);
+}
+
 /* Compact footer */
 .app-footer {
   background-color: var(--color-surface);
