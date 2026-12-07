@@ -62,6 +62,44 @@
         </div>
       </section>
 
+      <section class="filter-band" aria-labelledby="filter-heading">
+        <div class="band-header">
+          <h2 id="filter-heading" class="band-title">Search and filter</h2>
+          <button type="button" id="reset-filters-btn" class="text-action-btn" hidden>
+            Clear filters
+          </button>
+        </div>
+
+        <div class="search-field">
+          <label for="hospital-search-input" class="field-label">Search by name, sector, or address</label>
+          <div class="search-input-row">
+            <input
+              type="search"
+              id="hospital-search-input"
+              class="text-input"
+              placeholder="e.g. PIMS, Shifa, G-8, F-10"
+              autocomplete="off"
+              disabled
+            >
+          </div>
+        </div>
+
+        <div class="category-filter-group" role="group" aria-label="Filter hospitals by category">
+          <button type="button" class="filter-chip is-active" data-category="All" aria-pressed="true" disabled>
+            All
+          </button>
+          <button type="button" class="filter-chip" data-category="Public" aria-pressed="false" disabled>
+            Public
+          </button>
+          <button type="button" class="filter-chip" data-category="Private" aria-pressed="false" disabled>
+            Private
+          </button>
+          <button type="button" class="filter-chip" data-category="Unknown" aria-pressed="false" disabled>
+            Unknown
+          </button>
+        </div>
+      </section>
+
       <section class="directory-band" aria-labelledby="directory-heading">
         <div class="band-header">
           <h2 id="directory-heading" class="band-title">Hospital directory</h2>

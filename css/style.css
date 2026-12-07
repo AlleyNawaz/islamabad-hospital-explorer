@@ -252,13 +252,111 @@ select:disabled,
 }
 
 .control-band,
+.filter-band,
 .directory-band {
   padding: var(--space-4);
 }
 
-.control-band {
+.control-band,
+.filter-band {
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-surface);
+}
+
+/* Search and category filter controls */
+.text-action-btn {
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.text-action-btn:hover {
+  color: var(--color-primary-hover);
+  background-color: var(--cat-public-bg);
+}
+
+.search-field {
+  margin-bottom: var(--space-3);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.text-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px var(--space-3);
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.text-input:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.text-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-color: var(--color-primary);
+}
+
+.text-input:disabled {
+  background-color: var(--color-canvas);
+  color: var(--color-muted);
+}
+
+.category-filter-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.filter-chip {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  background-color: var(--color-canvas);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.filter-chip:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background-color: var(--cat-public-bg);
+  color: var(--cat-public-fg);
+}
+
+.filter-chip.is-active:not(:disabled) {
+  background-color: var(--color-header-bg);
+  border-color: var(--color-header-bg);
+  color: #FFFFFF;
+}
+
+.filter-chip:disabled {
+  opacity: 0.55;
 }
 
 .directory-band {

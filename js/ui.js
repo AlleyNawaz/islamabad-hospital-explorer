@@ -124,6 +124,36 @@
     }
   }
 
+  function renderFilters(state) {
+    var hasData = Array.isArray(state.allFeatures) && state.allFeatures.length > 0;
+    var counts = App.Data ? App.Data.computeCategoryCounts(state.allFeatures) : null;
+    var $search = $('#hospital-search-input');
+    var $resetBtn = $('#reset-filters-btn');
+    var hasActiveFilter = Boolean(state.query.trim()) || state.category !== 'All';
+
+    $search.prop('disabled', !hasData);
+    if ($search.val() !== state.query) {
+      $search.val(state.query);
+    }
+
+    $resetBtn.prop('hidden', !(hasData && hasActiveFilter));
+
+    $('.filter-chip').each(function () {
+      var $btn = $(this);
+      var cat = $btn.attr('data-category');
+      var isActive = cat === state.category;
+      var label = cat;
+      if (hasData && counts && Object.prototype.hasOwnProperty.call(counts, cat)) {
+        label = cat + ' (' + counts[cat] + ')';
+      }
+      $btn
+        .prop('disabled', !hasData)
+        .toggleClass('is-active', isActive)
+        .attr('aria-pressed', isActive ? 'true' : 'false')
+        .text(label);
+    });
+  }
+
   function renderCounts(state) {
     var $count = $('#result-count');
     var hasLoadedOnce =
@@ -329,6 +359,7 @@
 
   App.UI = {
     renderStatus: renderStatus,
+    renderFilters: renderFilters,
     renderCounts: renderCounts,
     renderDirectory: renderDirectory,
     renderDetails: renderDetails,

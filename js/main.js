@@ -106,6 +106,7 @@
   function syncViews(options) {
     var opts = options || {};
     App.UI.renderStatus(state);
+    App.UI.renderFilters(state);
     App.UI.renderCounts(state);
     App.UI.renderDirectory(state);
     App.UI.renderDetails(state);
@@ -119,6 +120,16 @@
 
     if (opts.fitMap && state.visibleFeatures.length > 0) {
       App.Map.fitHospitals();
+    }
+  }
+
+  function resetFilters() {
+    state.query = '';
+    state.category = 'All';
+    if (state.allFeatures.length > 0) {
+      applyFilters({ fitMap: false });
+    } else {
+      syncViews({ updateMap: false });
     }
   }
 
@@ -282,6 +293,34 @@
     $('#selected-detail-panel').on('click', '#clear-selection-btn', function () {
       selectHospital(null, 'detail');
     });
+
+    // Search input (literal matching via jQuery event)
+    $('#hospital-search-input').on('input', function () {
+      state.query = $(this).val();
+      if (state.allFeatures.length > 0) {
+        applyFilters({ fitMap: false });
+      }
+    });
+
+    // Category filter buttons (AND semantics with search)
+    $('.category-filter-group').on('click', '.filter-chip', function () {
+      var nextCategory = $(this).attr('data-category');
+      if (!nextCategory || state.allFeatures.length === 0) {
+        return;
+      }
+      state.category = nextCategory;
+      applyFilters({ fitMap: false });
+    });
+
+    // Clear filters in header or empty-results notice (no new network request)
+    $('#reset-filters-btn').on('click', function () {
+      resetFilters();
+    });
+
+    $('#directory-body').on('click', '.clear-filters-inline-btn', function () {
+      resetFilters();
+      $('#hospital-search-input').trigger('focus');
+    });
   }
 
   function getStateSnapshot() {
@@ -323,6 +362,7 @@
     loadHospitals: loadHospitals,
     selectHospital: selectHospital,
     applyFilters: applyFilters,
+    resetFilters: resetFilters,
     getStateSnapshot: getStateSnapshot
   };
 
