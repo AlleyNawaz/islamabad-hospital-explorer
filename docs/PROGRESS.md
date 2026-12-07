@@ -10,9 +10,9 @@ This file tracks actual completed milestones, verification checks, and resume in
 - **Latest Verified Automated Checks:**
   - `npm run validate`: PASS (23 records: 10 Public, 12 Private, 1 Unknown)
   - `npm run test:unit`: 14 / 14 PASS
-  - `npm run test:e2e`: 13 / 13 PASS (real Chromium engine)
-  - `node scripts/build-static.mjs`: BUILD PASS (24 allowlisted files in `dist/`, 387.5 KB)
-  - Live Vercel production verification (`https://islamabad-hospital-explorer.vercel.app/`): 11/11 HTTP 200/404 checks PASS, 11/11 interactive browser click-through checks PASS (`1440x900`, `1024x800`, `390x844`), 0 console errors, 0 uncaught page errors
+  - `npm run test:e2e`: 14 / 14 PASS (real Chromium engine; includes `320/390/768/1024/1440/1920px`, sidebar collapse, basemap switcher, dark appearance, copy coordinates, bottom sheet)
+  - `node scripts/build-static.mjs`: BUILD PASS (25 allowlisted files in `dist/`, 443.8 KB)
+  - Live Vercel production verification (`https://islamabad-hospital-explorer.vercel.app/`): automatic deployment confirmed on commit `e4ab190`, 7/7 HTTP 200/404 hygiene checks PASS, full desktop + dark mode + mobile 390px live click-through PASS, 0 console errors, 0 uncaught page errors
   - Acceptance checklist `T-001` through `T-030`: 30 / 30 PASS
   - Requirements traceability `REQ-01` through `REQ-18`: 18 / 18 Verified
 

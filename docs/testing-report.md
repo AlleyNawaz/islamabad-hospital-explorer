@@ -11,7 +11,7 @@ This report records actual executed validation, unit, browser, accessibility, se
 - **Automated Test Runners:**
   - Dataset validator: `npm run validate` (`scripts/validate-data.mjs`)
   - Unit tests: `npm run test:unit` (`node --test tests/unit/*.test.mjs`, 14 tests)
-  - Real browser E2E tests: `npm run test:e2e` (`@playwright/test@1.65.2` using local Chromium engine `/Applications/Brave Browser.app/Contents/MacOS/Brave Browser`, 13 tests)
+  - Real browser E2E tests: `npm run test:e2e` (`@playwright/test@1.65.2` using local Chromium engine `/Applications/Brave Browser.app/Contents/MacOS/Brave Browser`, 14 tests covering P0/P1/P2 plus sidebar collapse, basemap switcher, dark appearance, copy coordinates, and `320/390/768/1024/1440/1920px` responsiveness)
   - Real OpenStreetMap live smoke test and visual screenshot audit across desktop (`1440x900`) and mobile (`390x844`): 0 console errors, 0 uncaught page errors.
 
 ## Summary Counts
@@ -20,7 +20,7 @@ This report records actual executed validation, unit, browser, accessibility, se
 |---|---|---|---|---|
 | Build-time dataset & metadata validator | 1 | 1 | 0 | 0 |
 | Automated Node unit tests | 14 | 14 | 0 | 0 |
-| Automated Playwright browser E2E tests | 13 | 13 | 0 | 0 |
+| Automated Playwright browser E2E tests | 14 | 14 | 0 | 0 |
 | Acceptance checklist items (T-001 to T-030) | 30 | 30 | 0 | 0 |
 
 ## Acceptance Test Register (T-001 through T-030)
@@ -66,4 +66,5 @@ Real screenshot inspection identified four concrete issues that were fixed in so
 2. Locked desktop viewport height (`@media (min-width: 769px)`) so clicking a hospital low in the directory scrolls the sidebar internally without pushing the map, header, or popup out of view.
 3. Positioned the mobile map toolbar in a clean dedicated strip above the map canvas and raised Leaflet popup `autoPanPaddingTopLeft` to `[24, 72]` so popups never sit underneath floating controls on 390px screens.
 4. Added a minimal geometric SVG favicon (`assets/icons/favicon.svg`) to eliminate the browser's `/favicon.ico` HTTP 404 console error.
-5. Anchored `.map-legend` at the bottom-right corner above attribution (`bottom: 34px; right: 12px;`) and removed zoom-animation race conditions in `focusHospital` / `fitHospitals` (`js/map.js`), eliminating popup clipping and legend overlap on narrower `1024x800` and `1280x720` desktop viewports (verified live on Vercel commit `281716a`).
+5. Anchored `.map-legend` at the bottom-left corner above the metric scale bar (`width: 220px`, single-line WGS84 readout) and removed zoom-animation race conditions in `focusHospital` / `fitHospitals` (`js/map.js`).
+6. During the full UI/UX redesign visual audit, replaced CARTO tiles (which returned `API KEY REQUIRED` watermarks despite HTTP 200) with keyless English-labeled Esri World Topographic + OpenStreetMap Standard + Dark Canvas basemaps, fixed SVG `.attr('hidden')` toggling on the Light/Dark and Fullscreen buttons, lifted mobile `.leaflet-bottom` (`bottom: 146px`) cleanly above the collapsed bottom sheet, and eliminated `320px` overflow.
