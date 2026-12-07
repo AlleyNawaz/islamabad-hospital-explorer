@@ -246,46 +246,162 @@
         </svg>
         <span id="reopen-sidebar-label">Hospitals</span>
       </button>
-      <div class="map-toolbar" role="toolbar" aria-label="Map view controls">
-        <button type="button" id="fit-results-btn" class="map-tool-btn" disabled>
-          Fit results
-        </button>
-        <button type="button" id="reset-view-btn" class="map-tool-btn">
-          Reset view
-        </button>
-        <button
-          type="button"
-          id="toggle-legend-btn"
-          class="map-tool-btn"
-          aria-expanded="true"
-          aria-controls="map-legend"
-        >
-          Legend
+
+      <div class="map-control-dock" role="toolbar" aria-label="Map controls">
+        <div class="dock-group" role="group" aria-label="Zoom controls">
+          <button type="button" id="zoom-in-btn" class="dock-btn" aria-label="Zoom in" title="Zoom in">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+          <button type="button" id="zoom-out-btn" class="dock-btn" aria-label="Zoom out" title="Zoom out">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="dock-group" role="group" aria-label="Viewport and location controls">
+          <button type="button" id="fit-results-btn" class="dock-btn" aria-label="Fit visible hospitals" title="Fit visible hospitals" disabled>
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2"/>
+            </svg>
+          </button>
+          <button type="button" id="reset-view-btn" class="dock-btn" aria-label="Reset view to Islamabad" title="Reset Islamabad view">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/>
+            </svg>
+          </button>
+          <button type="button" id="map-locate-btn" class="dock-btn" aria-label="Show my location" aria-pressed="false" title="Use my location">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="dock-group" role="group" aria-label="Map style and display">
+          <button
+            type="button"
+            id="basemap-toggle-btn"
+            class="dock-btn"
+            aria-label="Switch basemap style"
+            aria-expanded="false"
+            aria-controls="basemap-popover"
+            title="Switch basemap"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 3 21 7.5 12 12 3 7.5 12 3"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="toggle-legend-btn"
+            class="dock-btn is-active"
+            aria-label="Toggle map legend"
+            aria-expanded="true"
+            aria-controls="map-legend"
+            title="Toggle legend"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="4" height="4" rx="1"/><path d="M10 7h11"/><circle cx="5" cy="12" r="2"/><path d="M10 12h11"/><polygon points="5 15 7 17 5 19 3 17"/><path d="M10 17h11"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="fullscreen-btn"
+            class="dock-btn"
+            aria-label="Toggle fullscreen map"
+            aria-pressed="false"
+            title="Fullscreen map"
+          >
+            <svg class="ui-icon icon-expand" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6m18-12-7 7M3 21l7-7"/>
+            </svg>
+            <svg class="ui-icon icon-compress" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M4 14h6v6M20 10h-6V4m0 6 7-7M3 21l7-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="basemap-popover" class="basemap-popover" role="dialog" aria-label="Select basemap style" hidden>
+        <p class="popover-title">Map style</p>
+        <div class="basemap-options" role="radiogroup" aria-label="Basemap layers">
+          <button type="button" class="basemap-opt is-active" data-basemap="voyager" role="radio" aria-checked="true">
+            <span class="basemap-swatch swatch-voyager" aria-hidden="true"></span>
+            <span class="basemap-opt-copy">
+              <span class="basemap-opt-name">Clean Map</span>
+              <span class="basemap-opt-desc">Muted English labels (OSM)</span>
+            </span>
+          </button>
+          <button type="button" class="basemap-opt" data-basemap="osm" role="radio" aria-checked="false">
+            <span class="basemap-swatch swatch-osm" aria-hidden="true"></span>
+            <span class="basemap-opt-copy">
+              <span class="basemap-opt-name">OpenStreetMap</span>
+              <span class="basemap-opt-desc">Standard OSM street map</span>
+            </span>
+          </button>
+          <button type="button" class="basemap-opt" data-basemap="dark" role="radio" aria-checked="false">
+            <span class="basemap-swatch swatch-dark" aria-hidden="true"></span>
+            <span class="basemap-opt-copy">
+              <span class="basemap-opt-name">Dark Canvas</span>
+              <span class="basemap-opt-desc">Low-glare dark map (OSM)</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div id="map-idle-overlay" class="map-idle-overlay">
+        <span class="idle-overlay-dot" aria-hidden="true"></span>
+        <span class="idle-overlay-text">Islamabad Capital Territory</span>
+        <button type="button" id="map-load-hospitals-btn" class="btn btn-primary btn-xs">
+          Load hospitals
         </button>
       </div>
 
       <aside id="map-legend" class="map-legend" aria-label="Map marker legend">
-        <h2 class="legend-title">Marker key</h2>
+        <div class="legend-head">
+          <h2 class="legend-title">Legend</h2>
+        </div>
         <ul class="legend-list" role="list">
           <li class="legend-item">
-            <span class="legend-swatch swatch-public" aria-hidden="true">P</span>
+            <span class="legend-pin-swatch" aria-hidden="true">
+              <svg viewBox="0 0 20 24" width="16" height="19">
+                <path d="M10 1.2C5.6 1.2 2.4 3.8 2.4 8.2c0 5 4.8 10.2 7.6 14.3 2.8-4.1 7.6-9.3 7.6-14.3 0-4.4-3.2-7-7.6-7Z" fill="#0D9488"/>
+                <rect x="8.8" y="5.2" width="2.4" height="6.8" rx="0.5" fill="#FFFFFF"/>
+                <rect x="6.6" y="7.4" width="6.8" height="2.4" rx="0.5" fill="#FFFFFF"/>
+              </svg>
+            </span>
             <span>Public hospital</span>
           </li>
           <li class="legend-item">
-            <span class="legend-swatch swatch-private" aria-hidden="true">V</span>
+            <span class="legend-pin-swatch" aria-hidden="true">
+              <svg viewBox="0 0 20 24" width="16" height="19">
+                <path d="M10 1.8a7.4 7.4 0 0 0-7.4 7.4c0 4.8 5.5 11 7.4 13.4 1.9-2.4 7.4-8.6 7.4-13.4A7.4 7.4 0 0 0 10 1.8Z" fill="#1D4ED8"/>
+                <circle cx="10" cy="9.1" r="4" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+                <rect x="9.1" y="6.7" width="1.8" height="4.8" rx="0.4" fill="#FFFFFF"/>
+                <rect x="7.6" y="8.2" width="4.8" height="1.8" rx="0.4" fill="#FFFFFF"/>
+              </svg>
+            </span>
             <span>Private hospital</span>
           </li>
           <li class="legend-item">
-            <span class="legend-swatch swatch-unknown" aria-hidden="true">?</span>
+            <span class="legend-pin-swatch" aria-hidden="true">
+              <svg viewBox="0 0 20 24" width="16" height="19">
+                <path d="M10 1.5 17.6 9.1 10 22.4 2.4 9.1 10 1.5Z" fill="#475569"/>
+                <circle cx="10" cy="12.5" r="0.9" fill="#FFFFFF"/>
+                <path d="M8.6 7.7a1.5 1.5 0 1 1 2.2 1.3c-.5.3-.8.6-.8 1.2" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </span>
             <span>Ownership unknown</span>
           </li>
           <li id="legend-user-location" class="legend-item" hidden>
             <span class="legend-swatch swatch-user" aria-hidden="true"></span>
-            <span>Your location (browser)</span>
+            <span>Your location</span>
           </li>
         </ul>
         <p id="map-coord-readout" class="coord-readout tabular-value">
-          Map center (WGS84): 33.68440 N, 73.04790 E
+          Center 33.6844 N, 73.0479 E
         </p>
       </aside>
 

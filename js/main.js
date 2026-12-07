@@ -495,8 +495,8 @@
   }
 
   function bindAppControls() {
-    // One-time jQuery click binding for primary Load / Reload button
-    $('#load-hospitals-btn').on('click', function () {
+    // One-time jQuery click binding for primary Load / Reload button & idle map CTA
+    $('#load-hospitals-btn, #map-load-hospitals-btn').on('click', function () {
       loadHospitals({ forceReload: state.allFeatures.length > 0 });
     });
 
@@ -628,7 +628,15 @@
       $('#hospital-search-input').trigger('focus');
     });
 
-    // GIS map toolbar buttons
+    // Unified GIS map control dock
+    $('#zoom-in-btn').on('click', function () {
+      App.Map.zoomIn();
+    });
+
+    $('#zoom-out-btn').on('click', function () {
+      App.Map.zoomOut();
+    });
+
     $('#fit-results-btn').on('click', function () {
       App.Map.fitHospitals();
     });
@@ -641,8 +649,93 @@
       var $legend = $('#map-legend');
       var isHidden = $legend.prop('hidden');
       $legend.prop('hidden', !isHidden);
-      $(this).attr('aria-expanded', isHidden ? 'true' : 'false');
+      $(this)
+        .toggleClass('is-active', isHidden)
+        .attr('aria-expanded', isHidden ? 'true' : 'false');
     });
+
+    // Basemap switcher popover
+    function closeBasemapPopover() {
+      $('#basemap-popover').prop('hidden', true);
+      $('#basemap-toggle-btn').removeClass('is-active').attr('aria-expanded', 'false');
+    }
+
+    function syncBasemapUi(activeId) {
+      $('#basemap-popover .basemap-opt').each(function () {
+        var $opt = $(this);
+        var isSelected = $opt.attr('data-basemap') === activeId;
+        $opt.toggleClass('is-active', isSelected).attr('aria-checked', isSelected ? 'true' : 'false');
+      });
+    }
+
+    $('#basemap-toggle-btn').on('click', function (event) {
+      event.stopPropagation();
+      var $pop = $('#basemap-popover');
+      var isHidden = $pop.prop('hidden');
+      $pop.prop('hidden', !isHidden);
+      $(this)
+        .toggleClass('is-active', isHidden)
+        .attr('aria-expanded', isHidden ? 'true' : 'false');
+    });
+
+    $('#basemap-popover').on('click', '.basemap-opt', function () {
+      var nextId = $(this).attr('data-basemap');
+      if (nextId) {
+        App.Map.setBasemap(nextId);
+        syncBasemapUi(nextId);
+      }
+      closeBasemapPopover();
+    });
+
+    $(global.document).on('click', function (event) {
+      var $pop = $('#basemap-popover');
+      if (!$pop.prop('hidden') && $(event.target).closest('#basemap-popover, #basemap-toggle-btn').length === 0) {
+        closeBasemapPopover();
+      }
+    });
+
+    $(global.document).on('keydown', function (event) {
+      if (event.key === 'Escape' && !$('#basemap-popover').prop('hidden')) {
+        closeBasemapPopover();
+        $('#basemap-toggle-btn').trigger('focus');
+      }
+    });
+
+    // Fullscreen toggle on the map stage
+    function updateFullscreenUi() {
+      var fsEl = global.document.fullscreenElement || global.document.webkitFullscreenElement;
+      var isFs = Boolean(fsEl);
+      var $fsBtn = $('#fullscreen-btn');
+      $fsBtn
+        .toggleClass('is-active', isFs)
+        .attr('aria-pressed', isFs ? 'true' : 'false')
+        .attr('aria-label', isFs ? 'Exit fullscreen map' : 'Toggle fullscreen map');
+      $fsBtn.find('.icon-expand').prop('hidden', isFs);
+      $fsBtn.find('.icon-compress').prop('hidden', !isFs);
+      global.setTimeout(function () {
+        App.Map.invalidateSize();
+      }, 120);
+    }
+
+    $('#fullscreen-btn').on('click', function () {
+      var mapStage = global.document.getElementById('map-section');
+      var fsEl = global.document.fullscreenElement || global.document.webkitFullscreenElement;
+      if (!fsEl && mapStage) {
+        if (typeof mapStage.requestFullscreen === 'function') {
+          mapStage.requestFullscreen().catch(function () {});
+        } else if (typeof mapStage.webkitRequestFullscreen === 'function') {
+          mapStage.webkitRequestFullscreen();
+        }
+      } else if (fsEl) {
+        if (typeof global.document.exitFullscreen === 'function') {
+          global.document.exitFullscreen().catch(function () {});
+        } else if (typeof global.document.webkitExitFullscreen === 'function') {
+          global.document.webkitExitFullscreen();
+        }
+      }
+    });
+
+    $(global.document).on('fullscreenchange webkitfullscreenchange', updateFullscreenUi);
 
     // Mobile Map/List tab switcher
     $('.mobile-view-switch').on('click', '.mobile-tab-btn', function () {
@@ -651,7 +744,7 @@
     });
 
     // Opt-in browser location controls (never requested automatically)
-    $('#locate-me-btn').on('click', function () {
+    $('#locate-me-btn, #map-locate-btn').on('click', function () {
       requestUserLocation();
     });
 
@@ -685,8 +778,16 @@
     bindAppControls();
 
     App.Map.initMap('hospital-map', {
+      initialBasemap: state.theme === 'dark' ? 'dark' : 'voyager',
       onTileStatusChange: function (status) {
         updateTileWarning(status);
+      },
+      onBasemapChange: function (activeId) {
+        $('#basemap-popover .basemap-opt').each(function () {
+          var $opt = $(this);
+          var isSelected = $opt.attr('data-basemap') === activeId;
+          $opt.toggleClass('is-active', isSelected).attr('aria-checked', isSelected ? 'true' : 'false');
+        });
       },
       onMarkerSelect: function (hospitalId) {
         selectHospital(hospitalId, 'marker');
@@ -699,7 +800,7 @@
     // Collapse legend by default on narrow mobile screens so map canvas stays unobstructed
     if (global.innerWidth && global.innerWidth <= 768) {
       $('#map-legend').prop('hidden', true);
-      $('#toggle-legend-btn').attr('aria-expanded', 'false');
+      $('#toggle-legend-btn').removeClass('is-active').attr('aria-expanded', 'false');
     }
 
     syncViews({ updateMap: false });

@@ -1,7 +1,8 @@
 /*
  * Mapping layer for Islamabad Hospital Explorer.
- * Owns the single Leaflet map instance, OpenStreetMap basemap, validated GeoJSON
- * hospital marker layer, safe DOM popups, and bounds/selection helpers.
+ * Owns the single Leaflet map instance, multi-basemap switcher (CARTO Voyager,
+ * OpenStreetMap Standard, Dark Canvas), bespoke SVG hospital pin markers,
+ * safe DOM popups, and bounds/selection helpers.
  */
 (function (global) {
   'use strict';
@@ -9,6 +10,7 @@
   var App = global.IslamabadHospitals || {};
   var mapInstance = null;
   var basemapLayer = null;
+  var activeBasemapId = 'voyager';
   var hospitalLayer = null;
   var userLocationLayer = null;
   var markerById = Object.create(null);
@@ -20,11 +22,11 @@
   var CATEGORY_ICON_CONFIG = {
     Public: {
       className: 'hospital-marker-icon marker-public',
-      glyph: 'P'
+      glyph: '+'
     },
     Private: {
       className: 'hospital-marker-icon marker-private',
-      glyph: 'V'
+      glyph: '+'
     },
     Unknown: {
       className: 'hospital-marker-icon marker-unknown',
@@ -42,15 +44,21 @@
   function createCategoryIcon(hospitalType, isSelected) {
     var preset = CATEGORY_ICON_CONFIG[hospitalType] || CATEGORY_ICON_CONFIG.Unknown;
     var classes = preset.className + (isSelected ? ' is-selected' : '');
-    // Fixed static HTML template only; never interpolate untrusted dataset text here.
-    var html = '<span class="marker-badge" aria-hidden="true">' + preset.glyph + '</span>';
+
+    // Static trusted SVG pin template; never interpolates untrusted dataset strings.
+    var svgHtml =
+      App.Icons && typeof App.Icons.getHospitalMarkerHtml === 'function'
+        ? App.Icons.getHospitalMarkerHtml(hospitalType)
+        : '<span class="marker-badge" aria-hidden="true">' + preset.glyph + '</span>';
+
+    var html = '<div class="marker-pin-wrap">' + svgHtml + '</div>';
 
     return global.L.divIcon({
       className: classes,
       html: html,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14],
-      popupAnchor: [0, -16]
+      iconSize: [34, 42],
+      iconAnchor: [17, 39],
+      popupAnchor: [0, -37]
     });
   }
 
@@ -84,11 +92,6 @@
     var header = global.document.createElement('div');
     header.className = 'popup-header';
 
-    var title = global.document.createElement('h3');
-    title.className = 'popup-title';
-    title.textContent = props.hospital_name;
-    header.appendChild(title);
-
     var catBadge = global.document.createElement('span');
     var safeCatKey =
       props.hospital_type === 'Public' || props.hospital_type === 'Private'
@@ -97,6 +100,11 @@
     catBadge.className = 'category-pill category-' + safeCatKey;
     catBadge.textContent = props.hospital_type;
     header.appendChild(catBadge);
+
+    var title = global.document.createElement('h3');
+    title.className = 'popup-title';
+    title.textContent = props.hospital_name;
+    header.appendChild(title);
 
     container.appendChild(header);
 
@@ -125,63 +133,82 @@
     if (props.sector) {
       addMetaRow('Sector / Area', props.sector);
     }
-    addMetaRow(
-      'Coordinates (WGS84)',
-      lat.toFixed(5) + ' N, ' + lng.toFixed(5) + ' E',
-      'tabular-value'
-    );
-    addMetaRow('Location note', formatPrecisionLabel(props.location_precision));
+    addMetaRow('Coordinates', lat.toFixed(5) + ' N, ' + lng.toFixed(5) + ' E', 'tabular-value mono-value');
 
     if (typeof distanceKm === 'number' && Number.isFinite(distanceKm)) {
-      addMetaRow(
-        'Straight-line distance (approx.)',
-        distanceKm.toFixed(2) + ' km',
-        'tabular-value'
-      );
+      addMetaRow('Straight-line distance (approx.)', distanceKm.toFixed(2) + ' km', 'tabular-value');
     }
 
+    addMetaRow('Location note', formatPrecisionLabel(props.location_precision));
     container.appendChild(metaList);
 
-    if (props.website && App.Data && App.Data.sanitizeHttpsUrl(props.website)) {
+    var safeWebsite =
+      App.Data && typeof App.Data.sanitizeHttpsUrl === 'function'
+        ? App.Data.sanitizeHttpsUrl(props.website)
+        : null;
+
+    if (safeWebsite) {
       var linkRow = global.document.createElement('div');
       linkRow.className = 'popup-actions';
 
-      var link = global.document.createElement('a');
-      link.className = 'popup-link';
-      link.href = App.Data.sanitizeHttpsUrl(props.website);
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Visit official hospital website';
+      var anchor = global.document.createElement('a');
+      anchor.className = 'popup-link';
+      anchor.href = safeWebsite;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
+      anchor.textContent = 'Visit official hospital website';
 
-      linkRow.appendChild(link);
+      linkRow.appendChild(anchor);
       container.appendChild(linkRow);
     }
 
     return container;
   }
 
-  function initMap(containerId, callbacks) {
-    if (mapInstance) {
-      return mapInstance;
+  function resolveBasemapConfig(basemapId) {
+    var config = App.Config || {};
+    var catalog = config.BASEMAPS || {};
+    if (basemapId && catalog[basemapId]) {
+      return catalog[basemapId];
+    }
+    if (config.DEFAULT_BASEMAP && catalog[config.DEFAULT_BASEMAP]) {
+      return catalog[config.DEFAULT_BASEMAP];
+    }
+    return {
+      id: 'osm',
+      url: config.OSM_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      subdomains: '',
+      maxZoom: config.MAP_MAX_ZOOM || 19,
+      attribution: config.OSM_ATTRIBUTION || '&copy; OpenStreetMap contributors'
+    };
+  }
+
+  function setBasemap(basemapId) {
+    if (!mapInstance) {
+      activeBasemapId = basemapId || activeBasemapId;
+      return activeBasemapId;
     }
 
-    var config = App.Config;
-    mapCallbacks = callbacks || {};
+    var spec = resolveBasemapConfig(basemapId);
+    activeBasemapId = spec.id;
+    tileErrorCount = 0;
+    tileLoadCount = 0;
 
-    mapInstance = global.L.map(containerId, {
-      center: config.MAP_CENTER,
-      zoom: config.MAP_INITIAL_ZOOM,
-      minZoom: config.MAP_MIN_ZOOM,
-      maxZoom: config.MAP_MAX_ZOOM,
-      zoomControl: true,
-      attributionControl: true
-    });
+    if (basemapLayer) {
+      mapInstance.removeLayer(basemapLayer);
+      basemapLayer = null;
+    }
 
-    basemapLayer = global.L.tileLayer(config.OSM_TILE_URL, {
-      maxZoom: config.MAP_MAX_ZOOM,
-      attribution: config.OSM_ATTRIBUTION,
+    var layerOpts = {
+      maxZoom: spec.maxZoom || 19,
+      attribution: spec.attribution,
       crossOrigin: false
-    });
+    };
+    if (spec.subdomains) {
+      layerOpts.subdomains = spec.subdomains;
+    }
+
+    basemapLayer = global.L.tileLayer(spec.url, layerOpts);
 
     basemapLayer.on('tileerror', function () {
       tileErrorCount += 1;
@@ -204,6 +231,41 @@
     });
 
     basemapLayer.addTo(mapInstance);
+    if (typeof basemapLayer.bringToBack === 'function') {
+      basemapLayer.bringToBack();
+    }
+
+    if (typeof mapCallbacks.onBasemapChange === 'function') {
+      mapCallbacks.onBasemapChange(activeBasemapId);
+    }
+
+    return activeBasemapId;
+  }
+
+  function getBasemapId() {
+    return activeBasemapId;
+  }
+
+  function initMap(containerId, callbacks) {
+    if (mapInstance) {
+      return mapInstance;
+    }
+
+    var config = App.Config;
+    mapCallbacks = callbacks || {};
+
+    mapInstance = global.L.map(containerId, {
+      center: config.MAP_CENTER,
+      zoom: config.MAP_INITIAL_ZOOM,
+      minZoom: config.MAP_MIN_ZOOM,
+      maxZoom: config.MAP_MAX_ZOOM,
+      zoomControl: false,
+      attributionControl: true
+    });
+
+    var initialBasemap =
+      (callbacks && callbacks.initialBasemap) || config.DEFAULT_BASEMAP || 'voyager';
+    setBasemap(initialBasemap);
 
     global.L.control
       .scale({ metric: true, imperial: false, position: 'bottomleft' })
@@ -223,6 +285,18 @@
     });
 
     return mapInstance;
+  }
+
+  function zoomIn() {
+    if (mapInstance) {
+      mapInstance.zoomIn();
+    }
+  }
+
+  function zoomOut() {
+    if (mapInstance) {
+      mapInstance.zoomOut();
+    }
   }
 
   function clearHospitals() {
@@ -278,11 +352,11 @@
         markerById[id] = layer;
 
         layer.bindPopup(buildPopupContent(feature, distanceKm), {
-          maxWidth: 290,
-          minWidth: 210,
+          maxWidth: 280,
+          minWidth: 215,
           autoPan: true,
-          autoPanPaddingTopLeft: global.L.point(24, 76),
-          autoPanPaddingBottomRight: global.L.point(24, 48)
+          autoPanPaddingTopLeft: global.L.point(24, 64),
+          autoPanPaddingBottomRight: global.L.point(68, 56)
         });
 
         layer.on('click', function () {
@@ -315,7 +389,7 @@
       nextMarker.setIcon(
         createCategoryIcon(nextMarker._hospitalFeature.properties.hospital_type, true)
       );
-      nextMarker.setZIndexOffset(500);
+      nextMarker.setZIndexOffset(600);
     }
   }
 
@@ -368,7 +442,8 @@
     }
     mapInstance.stop();
     mapInstance.fitBounds(bounds, {
-      padding: [36, 36],
+      paddingTopLeft: [42, 42],
+      paddingBottomRight: [72, 48],
       maxZoom: App.Config.MAP_SINGLE_FOCUS_ZOOM,
       animate: false
     });
@@ -397,9 +472,9 @@
       layers.push(
         global.L.circle([lat, lng], {
           radius: Math.min(accuracyMeters, 2500),
-          color: '#076D60',
+          color: '#0D9488',
           weight: 1,
-          fillColor: '#087F70',
+          fillColor: '#0D9488',
           fillOpacity: 0.12,
           interactive: false
         })
@@ -407,10 +482,10 @@
     }
 
     var userDot = global.L.circleMarker([lat, lng], {
-      radius: 8,
+      radius: 7,
       color: '#FFFFFF',
       weight: 3,
-      fillColor: '#0F766E',
+      fillColor: '#0D9488',
       fillOpacity: 1
     });
 
@@ -435,9 +510,9 @@
     if (!mapInstance) {
       return;
     }
-    var config = App.Config;
-    mapInstance.setView(config.MAP_CENTER, config.MAP_INITIAL_ZOOM, {
-      animate: !prefersReducedMotion()
+    mapInstance.stop();
+    mapInstance.setView(App.Config.MAP_CENTER, App.Config.MAP_INITIAL_ZOOM, {
+      animate: false
     });
   }
 
@@ -457,17 +532,20 @@
 
   App.Map = {
     initMap: initMap,
-    renderHospitals: renderHospitals,
+    setBasemap: setBasemap,
+    getBasemapId: getBasemapId,
+    zoomIn: zoomIn,
+    zoomOut: zoomOut,
     clearHospitals: clearHospitals,
-    fitHospitals: fitHospitals,
-    resetView: resetView,
-    focusHospital: focusHospital,
+    renderHospitals: renderHospitals,
     setSelectedMarker: setSelectedMarker,
+    focusHospital: focusHospital,
+    fitHospitals: fitHospitals,
     setUserLocation: setUserLocation,
     clearUserLocation: clearUserLocation,
+    resetView: resetView,
     invalidateSize: invalidateSize,
     getHospitalMarkerCount: getHospitalMarkerCount,
-    buildPopupContent: buildPopupContent,
     getMap: getMap,
     prefersReducedMotion: prefersReducedMotion
   };

@@ -1226,6 +1226,7 @@ select:disabled,
   display: flex;
   flex-direction: column;
   background-color: var(--color-canvas);
+  overflow: hidden;
 }
 
 .map-canvas {
@@ -1235,66 +1236,213 @@ select:disabled,
   z-index: 1;
 }
 
-/* GIS Map toolbar and collapsible legend (top-right corner; clears zoom, scale, and attribution) */
-.map-toolbar {
+/* Unified right-edge vertical GIS control dock */
+.map-control-dock {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 500;
+  top: 12px;
+  right: 12px;
+  z-index: 650;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.map-tool-btn {
-  min-height: 36px;
-  padding: 0 12px;
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-ink);
+.dock-group {
+  display: flex;
+  flex-direction: column;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-overlay);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  overflow: hidden;
 }
 
-.map-tool-btn:hover:not(:disabled) {
-  background-color: var(--cat-public-bg);
-  border-color: var(--color-primary);
+.dock-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.dock-btn:last-child {
+  border-bottom: 0;
+}
+
+.dock-btn:hover:not(:disabled) {
+  background-color: var(--color-surface-subtle);
   color: var(--color-primary);
 }
 
-.map-tool-btn:active:not(:disabled) {
-  background-color: #D5ECE9;
+.dock-btn.is-active:not(:disabled) {
+  background-color: var(--cat-public-bg);
+  color: var(--cat-public-fg);
 }
 
-.map-tool-btn:disabled {
-  background-color: var(--color-canvas);
+.dock-btn:disabled {
   color: var(--color-muted);
-  opacity: 0.7;
+  opacity: 0.42;
 }
 
-.map-legend {
+/* Basemap style switcher popover */
+.basemap-popover {
   position: absolute;
-  bottom: 34px;
-  right: var(--space-3);
-  z-index: 500;
-  width: 215px;
-  padding: var(--space-3);
-  background-color: rgba(255, 255, 255, 0.96);
+  top: 200px;
+  right: 56px;
+  z-index: 700;
+  width: 224px;
+  padding: 10px;
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-overlay);
 }
 
-.legend-title {
-  margin: 0 0 var(--space-2);
-  font-size: 0.78125rem;
-  font-weight: 700;
+.popover-title {
+  margin: 0 0 8px;
+  padding: 0 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.basemap-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.basemap-opt {
+  width: 100%;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-family: inherit;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.basemap-opt:hover {
+  background-color: var(--color-surface-subtle);
+}
+
+.basemap-opt.is-active {
+  background-color: var(--cat-public-bg);
+  border-color: var(--cat-public-border);
+}
+
+.basemap-swatch {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 5px;
+  border: 1px solid var(--color-border-strong);
+}
+
+.swatch-voyager {
+  background-color: #EEF2EC;
+}
+
+.swatch-osm {
+  background-color: #F4E9D2;
+}
+
+.swatch-dark {
+  background-color: #1E293B;
+}
+
+.basemap-opt-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.basemap-opt-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--color-ink);
+  line-height: 1.25;
+}
+
+.basemap-opt-desc {
+  font-size: 0.7rem;
+  color: var(--color-muted);
+  line-height: 1.25;
+}
+
+/* Subtle floating initial map CTA pill before data loads */
+.map-idle-overlay {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 600;
+  max-width: calc(100% - 24px);
+  padding: 6px 6px 6px 14px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.idle-overlay-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.idle-overlay-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.btn-xs {
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 0.78125rem;
+}
+
+/* Compact bottom-left marker legend sitting cleanly above metric scale bar */
+.map-legend {
+  position: absolute;
+  bottom: 42px;
+  left: 12px;
+  z-index: 500;
+  width: 196px;
+  padding: 10px 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-overlay);
+}
+
+.legend-head {
+  margin-bottom: 8px;
+}
+
+.legend-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-muted);
 }
 
 .legend-list {
@@ -1303,67 +1451,59 @@ select:disabled,
   padding: 0;
   display: grid;
   gap: 6px;
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
   color: var(--color-ink);
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 8px;
+}
+
+.legend-pin-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 20px;
+  flex: 0 0 18px;
 }
 
 .legend-swatch {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  color: #FFFFFF;
-}
-
-.swatch-public {
-  background-color: var(--cat-public-solid);
-  border-radius: 4px;
-}
-
-.swatch-private {
-  background-color: var(--cat-private-solid);
-  border-radius: 50%;
-}
-
-.swatch-unknown {
-  background-color: var(--cat-unknown-solid);
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
 }
 
 .swatch-user {
-  background-color: #0F766E;
+  background-color: #0D9488;
   border-radius: 50%;
   border: 3px solid #CCFBF1;
-  box-shadow: 0 0 0 1px #0F766E;
+  box-shadow: 0 0 0 1px #0D9488;
 }
 
 .coord-readout {
-  margin: var(--space-2) 0 0;
-  padding-top: var(--space-2);
+  margin: 8px 0 0;
+  padding-top: 8px;
   border-top: 1px solid var(--color-border);
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
   color: var(--color-muted);
   line-height: 1.35;
 }
 
 .tile-warning {
   position: absolute;
-  top: var(--space-3);
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 600;
-  max-width: calc(100% - 96px);
-  padding: var(--space-2) var(--space-3);
+  z-index: 680;
+  max-width: calc(100% - 120px);
+  padding: 8px 12px;
   background-color: var(--tone-warn-bg);
   color: var(--tone-warn-fg);
   border: 1px solid var(--tone-warn-border);
@@ -1377,50 +1517,35 @@ select:disabled,
   margin: 0;
 }
 
-/* Bespoke Leaflet control chrome matching the dashboard design system */
-.leaflet-bar {
-  border: 1px solid var(--color-border-strong) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-overlay) !important;
-  overflow: hidden;
-}
-
-.leaflet-bar a {
-  width: 34px !important;
-  height: 34px !important;
-  line-height: 34px !important;
-  color: var(--color-ink) !important;
-  background-color: var(--color-surface) !important;
-  border-bottom-color: var(--color-border) !important;
-  font-weight: 600 !important;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.leaflet-bar a:hover {
-  background-color: var(--cat-public-bg) !important;
-  color: var(--color-primary) !important;
+/* Bespoke Leaflet scale bar and attribution matching light & dark surfaces */
+.leaflet-control-scale {
+  margin-left: 12px !important;
+  margin-bottom: 10px !important;
 }
 
 .leaflet-control-scale-line {
   border: 1px solid var(--color-ink) !important;
   border-top: 0 !important;
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: var(--color-surface) !important;
   color: var(--color-ink) !important;
   font-family: var(--font-sans) !important;
-  font-size: 0.72rem !important;
+  font-size: 0.6875rem !important;
   font-weight: 600 !important;
   font-variant-numeric: tabular-nums !important;
   padding: 2px 6px !important;
+  opacity: 0.92;
 }
 
-/* Ensure Leaflet attribution stays legible and unobstructed */
 .leaflet-control-attribution {
   font-family: var(--font-sans) !important;
-  font-size: 0.72rem !important;
+  font-size: 0.6875rem !important;
   color: var(--color-muted) !important;
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: var(--color-surface) !important;
+  border-top: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
   padding: 3px 8px !important;
   border-top-left-radius: var(--radius-sm);
+  opacity: 0.94;
 }
 
 .leaflet-control-attribution a {
@@ -1433,52 +1558,67 @@ select:disabled,
   outline-offset: -3px;
 }
 
-/* Shape-differentiated hospital category markers (color + shape + glyph) */
+/* Architectural SVG hospital location pin markers */
 .hospital-marker-icon {
   background: transparent;
   border: 0;
 }
 
-.hospital-marker-icon .marker-badge {
+.marker-pin-wrap {
+  position: relative;
+  width: 34px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #FFFFFF;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 2px 6px rgba(18, 58, 54, 0.34);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transform-origin: 50% 92%;
+  transition: transform var(--transition-fast);
 }
 
-.marker-public .marker-badge {
-  background-color: var(--cat-public-solid);
-  border-radius: 5px;
+.marker-pin-svg {
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.28));
 }
 
-.marker-private .marker-badge {
-  background-color: var(--cat-private-solid);
+.hospital-marker-icon:hover .marker-pin-wrap {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.hospital-marker-icon.is-selected .marker-pin-wrap {
+  transform: translateY(-3px) scale(1.18);
+}
+
+.hospital-marker-icon.is-selected .marker-pin-wrap::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, 4px);
   border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  background-color: rgba(13, 148, 136, 0.22);
+  z-index: -1;
 }
 
-.marker-unknown .marker-badge {
-  background-color: var(--cat-unknown-solid);
-  border-radius: 3px;
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+.hospital-marker-icon.is-selected .marker-pin-svg {
+  filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.4));
 }
 
-.hospital-marker-icon.is-selected .marker-badge {
-  transform: scale(1.22);
-  box-shadow: 0 0 0 3px #123A36, 0 4px 10px rgba(18, 58, 54, 0.38);
-}
-
-/* Safe hospital popup layout */
+/* Safe hospital popup layout (Light + Dark mode compatible) */
 .leaflet-popup-content-wrapper {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-strong);
   box-shadow: var(--shadow-overlay);
+}
+
+.leaflet-popup-tip {
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-border-strong);
+  border-bottom: 1px solid var(--color-border-strong);
 }
 
 .leaflet-container a.leaflet-popup-close-button {
@@ -1881,9 +2021,25 @@ select:disabled,
     width: min(215px, calc(100% - 24px));
   }
 
+  .sidebar-command-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .map-idle-overlay {
+    padding: 5px 5px 5px 10px;
+    gap: 8px;
+  }
+
+  .idle-overlay-text {
+    font-size: 0.75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .tile-warning {
     max-width: calc(100% - 24px);
-    top: 66px;
+    top: 12px;
   }
 }
 

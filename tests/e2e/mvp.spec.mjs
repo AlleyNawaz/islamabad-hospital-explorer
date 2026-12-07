@@ -161,6 +161,9 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
   });
 
   test('T-020: tile failure shows separate basemap warning while hospital dataset remains usable', async ({ page }) => {
+    await page.route('https://fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+    await page.route('https://*.basemaps.cartocdn.com/**', (route) => route.abort('failed'));
     await page.route('https://tile.openstreetmap.org/**', (route) => route.abort('failed'));
 
     await page.goto('/');
