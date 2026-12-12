@@ -6,27 +6,27 @@
 const CHAPTER_KEYFRAMES = [
   {
     id: 'hero',
-    // Wide 3/4 perspective framing Margalla Hills & Islamabad basin to the right of hero copy
-    pos: [10.8, 10.6, 15.8],
-    target: [-1.4, 0.9, -0.8],
-    markerEmphasis: 0.45,
-    contourBoost: 1.0
+    // Sculptural 3/4 view placing Islamabad city & Margalla Hills cleanly on the right of hero copy
+    pos: [8.4, 8.6, 13.8],
+    target: [-3.4, 1.15, -2.4],
+    markerEmphasis: 0.72,
+    contourBoost: 1.15
   },
   {
     id: 'the-problem',
     // Higher basin survey highlighting geographic spread across sectors and outer zones
     pos: [15.4, 14.5, 13.4],
     target: [2.2, 0.4, 1.5],
-    markerEmphasis: 0.72,
-    contourBoost: 1.05
+    markerEmphasis: 0.80,
+    contourBoost: 1.1
   },
   {
     id: 'connected-city',
-    // Low intimate glide over central G-6 / G-8 / H-8 corridor (framed left of right-docked text)
-    pos: [-8.6, 6.9, 10.4],
-    target: [2.4, 0.8, -1.2],
+    // Low intimate glide over central G-6 / G-8 / H-8 corridor framed cleanly to the left of right-docked text
+    pos: [-8.2, 6.2, 9.2],
+    target: [3.6, 0.75, -1.6],
     markerEmphasis: 1.0,
-    contourBoost: 1.1
+    contourBoost: 1.18
   },
   {
     id: 'features',

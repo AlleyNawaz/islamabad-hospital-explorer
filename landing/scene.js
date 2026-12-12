@@ -58,11 +58,11 @@ export function createLandingScene(options) {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.24;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x081817);
-  scene.fog = new THREE.FogExp2(0x081817, 0.0235);
+  scene.fog = new THREE.FogExp2(0x081817, 0.0195);
 
   const camera = new THREE.PerspectiveCamera(
     isMobile ? 46 : 39,
@@ -72,15 +72,15 @@ export function createLandingScene(options) {
   );
 
   // Sculptural 3-point nocturnal cartographic lighting
-  const hemiLight = new THREE.HemisphereLight(0x4a7d6f, 0x061211, 0.88);
+  const hemiLight = new THREE.HemisphereLight(0x63a693, 0x071715, 1.05);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xeef7f3, 1.55);
-  keyLight.position.set(16, 22, 12);
+  const keyLight = new THREE.DirectionalLight(0xf3faf6, 1.85);
+  keyLight.position.set(16, 20, 14);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x8bdcc0, 1.15);
-  rimLight.position.set(-14, 11, -18);
+  const rimLight = new THREE.DirectionalLight(0x8bdcc0, 1.45);
+  rimLight.position.set(-14, 12, -20);
   scene.add(rimLight);
 
   const terrain = buildTerrainGroup(THREE, { isMobile });

@@ -109,16 +109,22 @@ export function buildMarkersController(THREE, features) {
   });
   const stemInst = new THREE.InstancedMesh(stemGeo, stemMat, count);
 
-  // 3. Elevated faceted architectural beacon heads (1 draw call)
-  const headGeo = new THREE.OctahedronGeometry(0.18, 0);
+  // 3. Elevated architectural medical cross + beacon cap (2 lightweight InstancedMeshes)
+  const headGeo = new THREE.CylinderGeometry(0.19, 0.19, 0.075, 16);
   const headMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: 0.25,
-    metalness: 0.18,
-    emissive: 0x0d4f48,
-    emissiveIntensity: 0.55
+    roughness: 0.2,
+    metalness: 0.14,
+    emissive: 0x0d5952,
+    emissiveIntensity: 0.75
   });
   const headInst = new THREE.InstancedMesh(headGeo, headMat, count);
+
+  const crossBarHGeo = new THREE.BoxGeometry(0.24, 0.098, 0.072);
+  const crossBarVGeo = new THREE.BoxGeometry(0.072, 0.098, 0.24);
+  const crossMat = new THREE.MeshBasicMaterial({ color: 0x061614 });
+  const crossHInst = new THREE.InstancedMesh(crossBarHGeo, crossMat, count);
+  const crossVInst = new THREE.InstancedMesh(crossBarVGeo, crossMat, count);
 
   // 4. Invisible generous raycast hit targets (1 draw call, zero visible cost)
   const hitGeo = new THREE.SphereGeometry(0.46, 10, 10);
@@ -139,7 +145,7 @@ export function buildMarkersController(THREE, features) {
   const focusRingMesh = new THREE.Mesh(focusRingGeo, focusRingMat);
   focusRingMesh.visible = false;
 
-  group.add(ringInst, stemInst, headInst, hitInst, focusRingMesh);
+  group.add(ringInst, stemInst, headInst, crossHInst, crossVInst, hitInst, focusRingMesh);
   disposables.push(
     ringGeo,
     ringMat,
@@ -147,6 +153,9 @@ export function buildMarkersController(THREE, features) {
     stemMat,
     headGeo,
     headMat,
+    crossBarHGeo,
+    crossBarVGeo,
+    crossMat,
     hitGeo,
     hitMat,
     focusRingGeo,
@@ -231,14 +240,23 @@ export function buildMarkersController(THREE, features) {
       dummy.updateMatrix();
       stemInst.setMatrixAt(i, dummy.matrix);
 
-      // Elevated beacon head (restrained rotation on active/idle, static on reduced motion)
-      const headY = item.groundY + 0.04 + stemH + 0.14;
+      // Elevated medical cross beacon medallion (facing gently toward viewer)
+      const headY = item.groundY + 0.04 + stemH + 0.12;
+      const rotY = reducedMotion ? 0.35 : elapsed * 0.32 + i * 0.28;
+      const headScale = scaleFactor * (isActive ? 1.42 : emphasized ? 1.05 : 0.72);
       dummy.position.set(item.x, headY, item.z);
-      dummy.rotation.set(0, reducedMotion ? 0.5 : elapsed * 0.45 + i * 0.35, 0);
-      const headScale = scaleFactor * (isActive ? 1.42 : emphasized ? 1.0 : 0.72);
-      dummy.scale.set(headScale, headScale * 1.18, headScale);
+      dummy.rotation.set(Math.PI * 0.38, rotY, 0);
+      dummy.scale.set(headScale, headScale, headScale);
       dummy.updateMatrix();
       headInst.setMatrixAt(i, dummy.matrix);
+
+      // Crisp medical cross relief protruding cleanly on both faces of the beacon medallion
+      dummy.position.set(item.x, headY, item.z);
+      dummy.rotation.set(Math.PI * 0.38, rotY, 0);
+      dummy.scale.set(headScale, headScale, headScale);
+      dummy.updateMatrix();
+      crossHInst.setMatrixAt(i, dummy.matrix);
+      crossVInst.setMatrixAt(i, dummy.matrix);
 
       // Hit sphere positioned around beacon top + mid-stem
       dummy.position.set(item.x, item.groundY + stemH * 0.75 + 0.2, item.z);
@@ -251,6 +269,8 @@ export function buildMarkersController(THREE, features) {
     ringInst.instanceMatrix.needsUpdate = true;
     stemInst.instanceMatrix.needsUpdate = true;
     headInst.instanceMatrix.needsUpdate = true;
+    crossHInst.instanceMatrix.needsUpdate = true;
+    crossVInst.instanceMatrix.needsUpdate = true;
     hitInst.instanceMatrix.needsUpdate = true;
 
     // Focus precision halo ring on hovered or selected marker only

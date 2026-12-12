@@ -396,11 +396,11 @@ export function buildTerrainGroup(THREE, options = {}) {
   const xs = new Float32Array(segX + 1);
   const zs = new Float32Array(segZ + 1);
 
-  const cLake = new THREE.Color(0x0b2524);
-  const cPlain = new THREE.Color(0x132b27);
-  const cFoothill = new THREE.Color(0x203e37);
-  const cRidge = new THREE.Color(0x366256);
-  const cPeak = new THREE.Color(0x528878);
+  const cLake = new THREE.Color(0x0c2e2e);
+  const cPlain = new THREE.Color(0x16332e);
+  const cFoothill = new THREE.Color(0x254b42);
+  const cRidge = new THREE.Color(0x3f7364);
+  const cPeak = new THREE.Color(0x66a895);
   const tempColor = new THREE.Color();
 
   for (let iz = 0; iz <= segZ; iz += 1) {
@@ -482,12 +482,12 @@ export function buildTerrainGroup(THREE, options = {}) {
   );
 
   const majorContourMat = new THREE.LineBasicMaterial({
-    color: 0x62a490,
+    color: 0x7fd4ba,
     transparent: true,
     opacity: 0
   });
   const minorContourMat = new THREE.LineBasicMaterial({
-    color: 0x3b675b,
+    color: 0x457869,
     transparent: true,
     opacity: 0
   });
@@ -504,12 +504,12 @@ export function buildTerrainGroup(THREE, options = {}) {
     opacity: 0
   });
   const minorRoadMat = new THREE.LineBasicMaterial({
-    color: 0x426b5f,
+    color: 0x4b7e70,
     transparent: true,
     opacity: 0
   });
   const graticuleMat = new THREE.LineBasicMaterial({
-    color: 0x2d5148,
+    color: 0x325e53,
     transparent: true,
     opacity: 0
   });
@@ -539,13 +539,13 @@ export function buildTerrainGroup(THREE, options = {}) {
     const lineEase = smoothstep(0.15, 0.95, t);
 
     terrainMat.opacity = ease;
-    lakeMat.opacity = ease * 0.92;
-    urban.boxMat.opacity = smoothstep(0.28, 1.0, t) * 0.9;
-    majorContourMat.opacity = lineEase * Math.min(0.82, 0.56 * contourBoost);
-    minorContourMat.opacity = lineEase * Math.min(0.55, 0.30 * contourBoost);
-    majorRoadMat.opacity = smoothstep(0.32, 1.0, t) * 0.38;
-    minorRoadMat.opacity = smoothstep(0.38, 1.0, t) * 0.22;
-    graticuleMat.opacity = smoothstep(0.2, 0.9, t) * Math.min(0.58, 0.26 * contourBoost);
+    lakeMat.opacity = ease * 0.94;
+    urban.boxMat.opacity = smoothstep(0.28, 1.0, t) * 0.95;
+    majorContourMat.opacity = lineEase * Math.min(0.92, 0.72 * contourBoost);
+    minorContourMat.opacity = lineEase * Math.min(0.62, 0.38 * contourBoost);
+    majorRoadMat.opacity = smoothstep(0.32, 1.0, t) * 0.56;
+    minorRoadMat.opacity = smoothstep(0.38, 1.0, t) * 0.30;
+    graticuleMat.opacity = smoothstep(0.2, 0.9, t) * Math.min(0.62, 0.32 * contourBoost);
   }
 
   function setContourBoost(boost) {

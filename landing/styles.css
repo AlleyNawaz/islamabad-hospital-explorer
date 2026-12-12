@@ -192,8 +192,8 @@ button:disabled,
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(8, 24, 23, 0.90) 0%, rgba(8, 24, 23, 0.56) 44%, rgba(8, 24, 23, 0.12) 100%),
-    linear-gradient(180deg, rgba(8, 24, 23, 0.62) 0%, rgba(8, 24, 23, 0.08) 22%, rgba(8, 24, 23, 0.14) 76%, rgba(8, 24, 23, 0.92) 100%);
+    linear-gradient(90deg, rgba(8, 24, 23, 0.88) 0%, rgba(8, 24, 23, 0.52) 38%, rgba(8, 24, 23, 0.06) 72%, rgba(8, 24, 23, 0.16) 100%),
+    linear-gradient(180deg, rgba(8, 24, 23, 0.56) 0%, rgba(8, 24, 23, 0.04) 20%, rgba(8, 24, 23, 0.08) 78%, rgba(8, 24, 23, 0.90) 100%);
   transition: opacity 420ms var(--ease-out);
 }
 
@@ -571,6 +571,7 @@ button:disabled,
 }
 
 .container {
+  width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 0 var(--gutter);
@@ -579,6 +580,7 @@ button:disabled,
 .story-section {
   position: relative;
   padding: clamp(80px, 11vh, 136px) 0;
+  scroll-margin-top: calc(var(--nav-h) + 12px);
 }
 
 .section-label {
@@ -1403,12 +1405,12 @@ button:disabled,
   .hero-grid {
     grid-template-columns: 1fr;
     align-items: end;
-    padding-top: 40px;
+    padding-top: 132px;
   }
 
   .scene-scrim {
     background:
-      linear-gradient(180deg, rgba(8, 24, 23, 0.45) 0%, rgba(8, 24, 23, 0.24) 36%, rgba(8, 24, 23, 0.88) 72%, rgba(8, 24, 23, 0.96) 100%);
+      linear-gradient(180deg, rgba(8, 24, 23, 0.42) 0%, rgba(8, 24, 23, 0.10) 34%, rgba(8, 24, 23, 0.78) 62%, rgba(8, 24, 23, 0.96) 100%);
   }
 
   .scene-caption-note {
