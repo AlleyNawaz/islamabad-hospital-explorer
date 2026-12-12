@@ -6,21 +6,21 @@ Interactive Web GIS application for exploring source-checked hospital locations 
 - **Live Interactive Map Explorer:** https://islamabad-hospital-explorer.vercel.app/explore/
 - **GitHub Repository:** https://github.com/AlleyNawaz/islamabad-hospital-explorer
 
-![Islamabad Hospital Explorer Three.js 3D landing page showing sculpted Margalla Hills terrain and 23 projected hospital beacons](./docs/screenshots/00-landing-hero-desktop.png)
+![Islamabad Hospital Explorer Architectural Atlas landing page featuring a daylight Three.js relief model of Islamabad built from SRTM 30m DEM and OpenStreetMap vectors](./docs/screenshots/00-landing-hero-desktop.png)
 
-### Visual Gallery (Live Production Screenshots)
+### Visual Gallery (Verified Application Screenshots)
 
-| 3D Relief Corridor & Sector Focus (`/`) | Explorer Desktop Details & Map (`/explore/`) |
+| Interactive Forest Atlas Exhibit (`/`) | Mobile Architectural Hero (`390px`) |
 |---|---|
-| ![3D Islamabad corridor with interactive medical beacons](./docs/screenshots/00b-landing-connected-desktop.png) | ![Desktop details panel and map popup](./docs/screenshots/03-popup-and-details-desktop.png) |
+| ![Deep forest Interactive Atlas Exhibit with PIMS selected](./docs/screenshots/00b-landing-atlas-desktop.png) | ![Mobile 390px Architectural Atlas landing page](./docs/screenshots/00c-landing-mobile-390px.png) |
 
-| Desktop Overview (23 Verified ICT Hospitals) | Dark Canvas & Basemap Switcher |
+| Explorer Desktop Overview (`/explore/`) | Explorer Details & Map Popup (`/explore/`) |
 |---|---|
-| ![Desktop overview with 23 hospitals](./docs/screenshots/02-loaded-markers-desktop.png) | ![Dark mode and basemap switcher](./docs/screenshots/09-dark-mode-basemaps-desktop.png) |
+| ![Desktop overview with 23 hospitals](./docs/screenshots/02-loaded-markers-desktop.png) | ![Desktop details panel and map popup](./docs/screenshots/03-popup-and-details-desktop.png) |
 
-| Mobile Map-First Layout & Popup (`390px`) | Mobile Expandable Bottom Sheet (`390px`) |
+| Dark Canvas & Basemap Switcher (`/explore/`) | Mobile Map-First Layout & Bottom Sheet (`390px`) |
 |---|---|
-| ![Mobile 390px map view with popup](./docs/screenshots/06-mobile-map-390px.png) | ![Mobile 390px bottom sheet directory](./docs/screenshots/07-mobile-list-390px.png) |
+| ![Dark mode and basemap switcher](./docs/screenshots/09-dark-mode-basemaps-desktop.png) | ![Mobile 390px map view with popup](./docs/screenshots/06-mobile-map-390px.png) |
 
 ## Project Overview
 
@@ -30,10 +30,11 @@ This repository implements the approved academic proposal **Islamabad Hospitals*
 
 ## Implemented Features
 
-### Interactive Three.js 3D Landing Page (`/`)
-- Dedicated editorial homepage (`index.html`, `landing/`) built with pinned local Three.js 0.175 ES modules (loaded only on `/`, keeping `/explore/` lean)
-- Sculpted stylized Islamabad topographic relief with Margalla Hills elevation contours (marching-squares isolines), rotated CDA sector arterials, Rawal Lake basin, and all **23 verified ICT hospitals** projected from `/data/hospitals.geojson` via local WGS84 tangent-plane projection
-- Scroll-linked damped camera choreography across 8 narrative sections, interactive 3D marker click inspection, regional camera focus controls, visible Pause/Resume motion toggle, `prefers-reduced-motion` support, and a static topographic SVG fallback when WebGL or JavaScript is unavailable
+### Architectural Atlas 3D Landing Page (`/`)
+- Daylight editorial homepage (`index.html`, `landing/`) designed around an ivory paper base (`#F4F2EB`), charcoal ink (`#171D1B`), forest primary actions (`#1C5146`), a single deep-forest exhibit section (`#122F29`), and local variable `Manrope` typography (SIL OFL 1.1)
+- Real-geography Three.js 0.175 architectural scale model built from offline-prepared **SRTM 30m elevation data** (`assets/landing/islamabad-dem.json`, 406m to 1571m Margalla Hills relief at 2.8x vertical exaggeration) draped with **OpenStreetMap primary/trunk/motorway roads and Rawal Lake polygons** (`assets/landing/islamabad-vectors.json`, ODbL 1.0) and real marching-squares elevation contours
+- All **23 source-checked ICT hospitals** projected directly from `/data/hospitals.geojson` onto the terrain surface using distinct shape-and-color markers (Public forest circle, Private muted blue rounded-square, Unknown graphite diamond, Copper active halo)
+- Single reusable `WebGLRenderer` shared cleanly between the Hero and Interactive Atlas Exhibit (stopping rendering when hidden, offscreen, or paused), paired with keyboard-accessible hospital selection, ownership filters, `Overview` / `Top view` / `Reset view` / `Pause motion` controls, `prefers-reduced-motion` support, and seamless static WebP + SVG fallbacks when WebGL or JavaScript is unavailable
 
 ### Core Course Requirements (`/explore/`, P0)
 - Semantic HTML5 dashboard layout (`explore/index.html`) and responsive CSS3 design system (`css/style.css`, Inter typography with system fallback, Light and Dark appearance) with direct **Home** navigation back to `/`
@@ -89,17 +90,18 @@ Open `http://127.0.0.1:8000/` (or `http://localhost:8000/`) in your browser.
 
 ```text
 islamabad-hospital-explorer/
-  index.html                  # Three.js interactive landing page (/)
+  index.html                  # Architectural Atlas landing page (/)
   explore/
     index.html                # Interactive Leaflet Web GIS explorer (/explore/)
   landing/
-    styles.css                # Nocturnal cartographic landing design system
-    terrain.js                # Stylized Islamabad relief, contours, sector grid, projection
-    markers.js                # Instanced 3D hospital beacons from /data/hospitals.geojson
-    camera.js                 # Scroll-linked damped camera rig and region overrides
-    scene.js                  # Three.js renderer, lighting, raycasting, fallback lifecycle
-    animations.js             # Scroll reveals, capability index, mobile nav, motion toggle
-    main.js                   # Progressive landing entrypoint and 3D marker inspector
+    styles.css                # Architectural Atlas ivory & deep-forest design system
+    data.js                   # Shared GeoJSON/DEM loader and single selection store
+    terrain.js                # SRTM 30m plinth terrain, real contours, OSM roads & Rawal Lake
+    markers.js                # Compact shape-coded 3D markers & Copper selection halo
+    camera.js                 # Bounding-box camera rig (Hero, Overview, Top view, Focus)
+    scene.js                  # Single reusable WebGLRenderer lifecycle & raycasting
+    motion.js                 # Unified reduced-motion & Pause/Resume motion controller
+    main.js                   # Progressive DOM hydration, accessible list & scene wiring
   css/style.css               # Responsive cartographic dashboard styles for /explore/
   js/
     config.js                 # Map defaults, multi-basemap catalog, ICT bounds, UI copy
@@ -115,10 +117,14 @@ islamabad-hospital-explorer/
     SOURCES.md                # Source ledger and per-record verification register
     LICENSE.md                # ODbL 1.0 spatial dataset license notice
   assets/
+    fonts/                    # Local Manrope variable WOFF2 + SIL OFL 1.1 license
     icons/favicon.svg         # Minimal geometric favicon
+    landing/                  # Offline SRTM DEM, OSM vectors, WebP posters & explorer preview
+    vendor/three/             # Pinned Three.js 0.175.0 ES modules + MIT license (/ only)
     vendor/jquery/            # Pinned full jQuery 3.8.0 + MIT license
     vendor/leaflet/           # Pinned Leaflet 1.9.4 JS, CSS, images + BSD-2-Clause license
   scripts/
+    prepare-terrain.mjs       # Reproducible offline SRTM 30m DEM & OSM vector preprocessor
     validate-data.mjs         # Build-time GeoJSON & metadata validator
     build-static.mjs          # Allowlisted static dist/ builder for Vercel
   tests/
@@ -148,13 +154,14 @@ Development-only Node tooling is optional for running the app, and required only
 ```bash
 npm run validate      # Validate data/hospitals.geojson and data/metadata.json
 npm run test:unit     # Run 14 Node unit tests (validation, filters, export, Haversine)
-npm run test:e2e      # Run 14 Playwright real-browser E2E acceptance tests
+npm run test:e2e      # Run 20 Playwright real-browser E2E acceptance tests (/ and /explore/)
 npm run build         # Build allowlisted static release into dist/
 ```
 
 ## Data Sources, Attribution, and Limitations
 
 - **Map & Spatial Data:** &copy; [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL 1.0). See [`data/SOURCES.md`](./data/SOURCES.md) and [`data/LICENSE.md`](./data/LICENSE.md).
+- **3D Terrain Elevation:** Derived from AWS/Mapzen Open Terrain Tiles (SRTM 30m DEM, public domain) and simplified OpenStreetMap road and Rawal Lake vectors (`scripts/prepare-terrain.mjs`). See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
 - **Coverage:** 23 source-checked hospital campuses within Islamabad Capital Territory (verified `2026-12-07`). Rawalpindi facilities, standalone labs, clinics, and pharmacies are excluded.
 - **Limitations:** Curated educational sample (not exhaustive); campus centroids are approximate representative coordinates rather than specific emergency entrances; OpenStreetMap tiles require internet access; provides no live bed counts, medical advice, booking, or road routing.
 
