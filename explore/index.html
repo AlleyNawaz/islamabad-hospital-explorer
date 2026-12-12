@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Map | Islamabad Hospital Explorer</title>
+  <meta name="description" content="Interactive Web GIS explorer of source-checked hospital locations in Islamabad Capital Territory, Pakistan.">
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/assets/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to map and hospital directory</a>
+
+  <header class="app-header">
+    <a class="header-brand" href="/" aria-label="Islamabad Hospital Explorer home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+          <rect width="28" height="28" rx="7" fill="#0D9488"/>
+          <path d="M14 5.5c-3.7 0-6.6 2.8-6.6 6.4 0 4.4 4.8 9.2 6.6 11 1.8-1.8 6.6-6.6 6.6-11 0-3.6-2.9-6.4-6.6-6.4Z" fill="#FFFFFF" fill-opacity="0.18" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M14 9.1v5.6M11.2 11.9h5.6" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-title">Islamabad Hospital Explorer</h1>
+      </div>
+    </a>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a href="/" class="nav-link" id="nav-home-link">
+        Home
+      </a>
+      <button type="button" class="nav-link is-active" id="nav-explore-btn" aria-current="page">
+        Explore
+      </button>
+      <button type="button" class="nav-link" id="open-sources-btn" aria-haspopup="dialog" aria-controls="sources-dialog">
+        Data Sources
+      </button>
+      <button type="button" class="nav-link" id="open-help-btn" aria-haspopup="dialog" aria-controls="help-dialog">
+        About
+      </button>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a
+        class="nav-icon-link"
+        href="https://github.com/AlleyNawaz/islamabad-hospital-explorer"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open GitHub repository"
+        title="View source on GitHub"
+      >
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>
+        </svg>
+        <span class="nav-link-label">GitHub</span>
+      </a>
+      <button
+        type="button"
+        class="nav-icon-btn"
+        id="theme-toggle-btn"
+        aria-label="Switch to dark appearance"
+        aria-pressed="false"
+        title="Toggle light or dark appearance"
+      >
+        <svg class="ui-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z"/>
+        </svg>
+        <svg class="ui-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <div id="file-protocol-warning" class="protocol-warning" role="alert" hidden>
+    <p>
+      This page was opened directly via <code>file://</code>. Browser security policies can block AJAX requests to local GeoJSON files. Start a local HTTP server (for example, <code>python3 -m http.server 8000 --bind 127.0.0.1</code>) and open <code>http://127.0.0.1:8000/explore/</code>.
+    </p>
+  </div>
+
+  <main id="main-workspace" class="workspace" data-mobile-view="map" data-sheet-state="peek">
+    <aside id="sidebar-panel" class="sidebar" aria-label="Hospital explorer panel">
+      <div class="mobile-sheet-bar">
+        <button
+          type="button"
+          id="mobile-sheet-toggle"
+          class="sheet-handle-btn"
+          aria-expanded="false"
+          aria-controls="directory-body"
+          aria-label="Expand or collapse hospital drawer"
+        >
+          <span class="sheet-pill" aria-hidden="true"></span>
+        </button>
+        <div class="mobile-view-switch" role="tablist" aria-label="Mobile workspace view">
+          <button
+            type="button"
+            id="mobile-tab-map"
+            class="mobile-tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="map-section"
+            data-mobile-tab="map"
+          >
+            Map
+          </button>
+          <button
+            type="button"
+            id="mobile-tab-list"
+            class="mobile-tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="directory-body"
+            data-mobile-tab="list"
+          >
+            Directory
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-top">
+        <div class="sidebar-command-row">
+          <button type="button" id="load-hospitals-btn" class="btn btn-primary btn-load">
+            Load hospitals
+          </button>
+          <span id="dataset-badge" class="state-tag" data-state="idle">Not loaded</span>
+          <div class="sidebar-command-tools">
+            <button
+              type="button"
+              id="locate-me-btn"
+              class="icon-action-btn"
+              aria-label="Use my location"
+              title="Use my location (browser memory only)"
+            >
+              <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="export-geojson-btn"
+              class="icon-action-btn"
+              aria-label="Download GeoJSON"
+              title="Download GeoJSON"
+              disabled
+            >
+              <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              id="collapse-sidebar-btn"
+              class="icon-action-btn desktop-only-btn"
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+            >
+              <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-10-2 2 2 2"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="search-field">
+          <label for="hospital-search-input" class="sr-only">Search hospitals by name, sector, or address</label>
+          <div class="search-input-wrap">
+            <svg class="search-leading-icon ui-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input
+              type="search"
+              id="hospital-search-input"
+              class="text-input search-input"
+              placeholder="Search hospitals, sector, address..."
+              autocomplete="off"
+              disabled
+            >
+            <button
+              type="button"
+              id="clear-search-btn"
+              class="search-clear-btn"
+              aria-label="Clear search query"
+              hidden
+            >
+              <svg class="ui-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar-row">
+          <div class="category-filter-group" role="group" aria-label="Filter hospitals by category">
+            <button type="button" class="filter-chip is-active" data-category="All" aria-pressed="true" disabled>
+              All
+            </button>
+            <button type="button" class="filter-chip" data-category="Public" aria-pressed="false" disabled>
+              Public
+            </button>
+            <button type="button" class="filter-chip" data-category="Private" aria-pressed="false" disabled>
+              Private
+            </button>
+            <button type="button" class="filter-chip" data-category="Unknown" aria-pressed="false" disabled>
+              Unknown
+            </button>
+          </div>
+        </div>
+
+        <div id="status-banner" class="status-banner" data-tone="neutral" role="status" aria-live="polite">
+          <div class="status-copy">
+            <p id="status-text" class="status-text">Load hospital locations to explore the map.</p>
+            <p id="status-meta" class="status-meta" hidden></p>
+          </div>
+          <div id="error-action-row" class="error-actions" hidden>
+            <button type="button" id="retry-load-btn" class="btn-inline-retry">
+              Try again
+            </button>
+          </div>
+        </div>
+
+        <div id="location-status-wrap" class="location-status-wrap" hidden>
+          <div id="location-status" class="location-status" role="status" aria-live="polite" hidden></div>
+          <button type="button" id="clear-location-btn" class="text-action-btn clear-loc-btn" hidden>
+            Clear location
+          </button>
+        </div>
+      </div>
+
+      <div class="directory-subheader">
+        <span id="result-count" class="count-readout" aria-live="polite">Islamabad Capital Territory</span>
+        <button type="button" id="reset-filters-btn" class="text-action-btn" hidden>
+          Clear filters
+        </button>
+      </div>
+
+      <div class="sidebar-scroll-pane">
+        <div id="selected-detail-panel" class="selected-detail-panel" aria-live="polite" hidden></div>
+        <div id="directory-body" class="directory-body">
+          <div class="directory-empty-idle">
+            <p class="empty-title">Verified hospital directory</p>
+            <p class="empty-sub">Select <strong>Load hospitals</strong> to retrieve Islamabad Capital Territory facilities.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section id="map-section" class="map-stage" aria-label="Interactive Islamabad map">
+      <button
+        type="button"
+        id="expand-sidebar-btn"
+        class="map-reopen-btn"
+        aria-label="Open hospital sidebar"
+        title="Open sidebar"
+        hidden
+      >
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m4-10 2 2-2 2"/>
+        </svg>
+        <span id="reopen-sidebar-label">Hospitals</span>
+      </button>
+
+      <div class="map-control-dock" role="toolbar" aria-label="Map controls">
+        <div class="dock-group" role="group" aria-label="Zoom controls">
+          <button type="button" id="zoom-in-btn" class="dock-btn" aria-label="Zoom in" title="Zoom in">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </button>
+          <button type="button" id="zoom-out-btn" class="dock-btn" aria-label="Zoom out" title="Zoom out">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="dock-group" role="group" aria-label="Viewport and location controls">
+          <button type="button" id="fit-results-btn" class="dock-btn" aria-label="Fit visible hospitals" title="Fit visible hospitals" disabled>
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2"/>
+            </svg>
+          </button>
+          <button type="button" id="reset-view-btn" class="dock-btn" aria-label="Reset view to Islamabad" title="Reset Islamabad view">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/>
+            </svg>
+          </button>
+          <button type="button" id="map-locate-btn" class="dock-btn" aria-label="Show my location" aria-pressed="false" title="Use my location">
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="dock-group" role="group" aria-label="Map style and display">
+          <button
+            type="button"
+            id="basemap-toggle-btn"
+            class="dock-btn"
+            aria-label="Switch basemap style"
+            aria-expanded="false"
+            aria-controls="basemap-popover"
+            title="Switch basemap"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 3 21 7.5 12 12 3 7.5 12 3"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="toggle-legend-btn"
+            class="dock-btn is-active"
+            aria-label="Toggle map legend"
+            aria-expanded="true"
+            aria-controls="map-legend"
+            title="Toggle legend"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="4" height="4" rx="1"/><path d="M10 7h11"/><circle cx="5" cy="12" r="2"/><path d="M10 12h11"/><polygon points="5 15 7 17 5 19 3 17"/><path d="M10 17h11"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="fullscreen-btn"
+            class="dock-btn"
+            aria-label="Toggle fullscreen map"
+            aria-pressed="false"
+            title="Fullscreen map"
+          >
+            <svg class="ui-icon icon-expand" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6m18-12-7 7M3 21l7-7"/>
+            </svg>
+            <svg class="ui-icon icon-compress" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M4 14h6v6M20 10h-6V4m0 6 7-7M3 21l7-7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="basemap-popover" class="basemap-popover" role="dialog" aria-label="Select basemap style" hidden>
+        <p class="popover-title">Map style</p>
+        <div class="basemap-options" role="radiogroup" aria-label="Basemap layers">
+          <button type="button" class="basemap-opt is-active" data-basemap="clean" role="radio" aria-checked="true">
+            <span class="basemap-swatch swatch-voyager" aria-hidden="true"></span>
+            <span class="basemap-opt-copy">
+              <span class="basemap-opt-name">Clean Map</span>
+              <span class="basemap-opt-desc">Muted English labels &amp; terrain</span>
+            </span>
+          </button>
+          <button type="button" class="basemap-opt" data-basemap="osm" role="radio" aria-checked="false">
+            <span class="basemap-swatch swatch-osm" aria-hidden="true"></span>
+            <span class="basemap-opt-copy">
+              <span class="basemap-opt-name">OpenStreetMap</span>
+              <span class="basemap-opt-desc">Standard OSM street map</span>
+            </span>
+          </button>
+          <button type="button" class="basemap-opt" data-basemap="dark" role="radio" aria-checked="false">
+            <span class="basemap-swatch swatch-dark" aria-hidden="true"></span>
+            <span class="basemap-opt-copy">
+              <span class="basemap-opt-name">Dark Canvas</span>
+              <span class="basemap-opt-desc">Low-glare dark map (OSM)</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div id="map-idle-overlay" class="map-idle-overlay">
+        <span class="idle-overlay-dot" aria-hidden="true"></span>
+        <span class="idle-overlay-text">Islamabad Capital Territory</span>
+        <button type="button" id="map-load-hospitals-btn" class="btn btn-primary btn-xs">
+          Load hospitals
+        </button>
+      </div>
+
+      <aside id="map-legend" class="map-legend" aria-label="Map marker legend">
+        <div class="legend-head">
+          <h2 class="legend-title">Legend</h2>
+        </div>
+        <ul class="legend-list" role="list">
+          <li class="legend-item">
+            <span class="legend-pin-swatch" aria-hidden="true">
+              <svg viewBox="0 0 20 24" width="16" height="19">
+                <path d="M10 1.2C5.6 1.2 2.4 3.8 2.4 8.2c0 5 4.8 10.2 7.6 14.3 2.8-4.1 7.6-9.3 7.6-14.3 0-4.4-3.2-7-7.6-7Z" fill="#0D9488"/>
+                <rect x="8.8" y="5.2" width="2.4" height="6.8" rx="0.5" fill="#FFFFFF"/>
+                <rect x="6.6" y="7.4" width="6.8" height="2.4" rx="0.5" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span>Public hospital</span>
+          </li>
+          <li class="legend-item">
+            <span class="legend-pin-swatch" aria-hidden="true">
+              <svg viewBox="0 0 20 24" width="16" height="19">
+                <path d="M10 1.8a7.4 7.4 0 0 0-7.4 7.4c0 4.8 5.5 11 7.4 13.4 1.9-2.4 7.4-8.6 7.4-13.4A7.4 7.4 0 0 0 10 1.8Z" fill="#1D4ED8"/>
+                <circle cx="10" cy="9.1" r="4" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+                <rect x="9.1" y="6.7" width="1.8" height="4.8" rx="0.4" fill="#FFFFFF"/>
+                <rect x="7.6" y="8.2" width="4.8" height="1.8" rx="0.4" fill="#FFFFFF"/>
+              </svg>
+            </span>
+            <span>Private hospital</span>
+          </li>
+          <li class="legend-item">
+            <span class="legend-pin-swatch" aria-hidden="true">
+              <svg viewBox="0 0 20 24" width="16" height="19">
+                <path d="M10 1.5 17.6 9.1 10 22.4 2.4 9.1 10 1.5Z" fill="#475569"/>
+                <circle cx="10" cy="12.5" r="0.9" fill="#FFFFFF"/>
+                <path d="M8.6 7.7a1.5 1.5 0 1 1 2.2 1.3c-.5.3-.8.6-.8 1.2" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span>Ownership unknown</span>
+          </li>
+          <li id="legend-user-location" class="legend-item" hidden>
+            <span class="legend-swatch swatch-user" aria-hidden="true"></span>
+            <span>Your location</span>
+          </li>
+        </ul>
+        <p id="map-coord-readout" class="coord-readout tabular-value">
+          Center 33.6844 N, 73.0479 E
+        </p>
+      </aside>
+
+      <div id="tile-warning-banner" class="tile-warning" role="status" aria-live="polite" hidden>
+        <p>The background map is temporarily unavailable. Hospital data may still be accessible.</p>
+      </div>
+      <div
+        id="hospital-map"
+        class="map-canvas"
+        role="region"
+        aria-label="Interactive Leaflet map of Islamabad Capital Territory"
+      ></div>
+    </section>
+  </main>
+
+  <dialog id="sources-dialog" class="info-dialog" aria-labelledby="sources-dialog-title">
+    <div class="dialog-header">
+      <h2 id="sources-dialog-title">Data sources and attribution</h2>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close data sources dialog">
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <section class="dialog-section">
+        <h3>Basemap cartography</h3>
+        <p>
+          Map views combine Esri World Topographic cartography (clean English labels and Margalla Hills terrain) and standard OpenStreetMap street tiles (ODbL 1.0), plus a low-glare Dark Canvas view. Attribution stays visible on the map canvas at all viewport sizes.
+        </p>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Hospital location dataset</h3>
+        <p>
+          Verified hospital coordinates are stored in <code>data/hospitals.geojson</code> (RFC 7946 WGS84) and fetched asynchronously via jQuery <code>$.ajax()</code> on demand. Geographic scope covers verified hospital campuses inside Islamabad Capital Territory (ICT), Pakistan.
+        </p>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Scope and accuracy notice</h3>
+        <ul>
+          <li>Curated reference sample of 23 verified ICT hospital campuses, not an exhaustive national registry.</li>
+          <li>Does not provide real-time bed counts, medical advice, appointment booking, or emergency routing.</li>
+          <li>Ownership categories reflect documented public sources (Public, Private, or Unknown).</li>
+          <li>Confirm facility services and emergency readiness directly with the hospital.</li>
+        </ul>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Open-source notices</h3>
+        <p>
+          Built with HTML5, CSS3, modular JavaScript, pinned full jQuery 3.8.0 (MIT), and Leaflet 1.9.4 (BSD-2-Clause). Full citations and licenses live in <code>data/SOURCES.md</code> and <code>THIRD_PARTY_NOTICES.md</code>.
+        </p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" class="info-dialog" aria-labelledby="help-dialog-title">
+    <div class="dialog-header">
+      <h2 id="help-dialog-title">About Islamabad Hospital Explorer</h2>
+      <button type="button" class="dialog-close-btn" data-close-dialog aria-label="Close about dialog">
+        <svg class="ui-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <section class="dialog-section">
+        <h3>How hospital data loads</h3>
+        <p>
+          On initial load, the map frames Islamabad without fetching hospital records. Selecting <strong>Load hospitals</strong> sends a live HTTP GET request for <code>data/hospitals.geojson</code>, validates every coordinate and property atomically, and renders markers without refreshing the page.
+        </p>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Keyboard and map shortcuts</h3>
+        <ul class="shortcut-list">
+          <li><span>Move through controls and directory</span><span><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd></span></li>
+          <li><span>Activate control or select hospital</span><span><kbd>Enter</kbd> / <kbd>Space</kbd></span></li>
+          <li><span>Close open modal or map popup</span><span><kbd>Esc</kbd></span></li>
+          <li><span>Pan and zoom focused map</span><span><kbd>Arrows</kbd> / <kbd>+</kbd> <kbd>-</kbd></span></li>
+        </ul>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Local development</h3>
+        <p>
+          Serve locally over HTTP (<code>python3 -m http.server 8000 --bind 127.0.0.1</code>) rather than opening <code>index.html</code> via <code>file://</code> so AJAX requests succeed reliably.
+        </p>
+      </section>
+    </div>
+  </dialog>
+
+  <script defer src="/assets/vendor/jquery/jquery-3.8.0.min.js"></script>
+  <script defer src="/assets/vendor/leaflet/leaflet.js"></script>
+  <script defer src="/js/config.js"></script>
+  <script defer src="/js/icons.js"></script>
+  <script defer src="/js/data.js"></script>
+  <script defer src="/js/distance.js"></script>
+  <script defer src="/js/map.js"></script>
+  <script defer src="/js/ui.js"></script>
+  <script defer src="/js/main.js"></script>
+</body>
+</html>

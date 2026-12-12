@@ -8,8 +8,8 @@
   var App = global.IslamabadHospitals || {};
 
   App.Config = Object.freeze({
-    DATA_URL: './data/hospitals.geojson',
-    METADATA_URL: './data/metadata.json',
+    DATA_URL: '/data/hospitals.geojson',
+    METADATA_URL: '/data/metadata.json',
     REQUEST_TIMEOUT_MS: 15000,
 
     // Map viewport center over Islamabad (overview reference point, not a hospital location)

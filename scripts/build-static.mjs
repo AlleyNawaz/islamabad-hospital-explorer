@@ -17,6 +17,7 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 const ALLOWLIST_FILES = [
   'index.html',
+  'explore/index.html',
   'css/style.css',
   'js/config.js',
   'js/icons.js',

@@ -28,7 +28,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
       }
     });
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
     await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
     expect(geojsonFetchCount).toBe(1);
@@ -77,7 +77,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
 
   test('T-019 and T-028: dialogs open/close with Escape, keyboard navigation works, and no private IDs leak', async ({ page }) => {
     await stubOsmTiles(page);
-    await page.goto('/');
+    await page.goto('/explore/');
 
     // Privacy check (T-028): no student ID labels or secret tokens in public HTML
     const bodyHtml = await page.content();
@@ -102,7 +102,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
 
     for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto('/');
+      await page.goto('/explore/');
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
       );
@@ -112,7 +112,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
 
     // Mobile interactive workflow at 390px
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto('/explore/');
     await expect(page.locator('#main-workspace')).toHaveAttribute('data-sheet-state', 'peek');
     await page.locator('#load-hospitals-btn').click();
     await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
@@ -140,7 +140,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
     const page = await grantedContext.newPage();
     await stubOsmTiles(page);
 
-    await page.goto('/');
+    await page.goto('/explore/');
     // Geolocation must NOT activate automatically on load
     await expect(page.locator('#location-status')).toBeHidden();
 
@@ -176,7 +176,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
       });
     });
 
-    await deniedPage.goto('/');
+    await deniedPage.goto('/explore/');
     await deniedPage.locator('#locate-me-btn').click();
     await expect(deniedPage.locator('#location-status')).toContainText('Location access was not granted.');
     await deniedPage.locator('#load-hospitals-btn').click();
@@ -186,7 +186,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
 
   test('Filtered GeoJSON download produces valid RFC 7946 FeatureCollection with ODbL license metadata', async ({ page }) => {
     await stubOsmTiles(page);
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
     await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
 
@@ -208,7 +208,7 @@ test.describe('Phase E/F/G Interactive Features, Responsive, Accessibility, and 
   test('Redesigned GIS controls: sidebar collapse, basemap switcher, dark appearance, copy coordinates, and Show on map', async ({ page }) => {
     await stubOsmTiles(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/explore/');
 
     // Idle map CTA pill loads hospitals cleanly
     await expect(page.locator('#map-idle-overlay')).toBeVisible();

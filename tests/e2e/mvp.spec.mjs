@@ -37,7 +37,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       }
     });
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await expect(page.locator('#hospital-map')).toBeVisible();
     await expect(page.locator('#load-hospitals-btn')).toHaveText('Load hospitals');
     await expect(page.locator('#status-text')).toContainText('Load hospital locations to explore the map.');
@@ -98,7 +98,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       return route.continue();
     });
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
 
     await expect(page.locator('#dataset-badge')).toHaveText('Load failed');
@@ -118,7 +118,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       route.fulfill({ status: 200, contentType: 'application/json', body: broken })
     );
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
 
     await expect(page.locator('#dataset-badge')).toHaveText('Load failed');
@@ -133,7 +133,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       route.fulfill({ status: 200, contentType: 'application/json', body: invalid })
     );
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
 
     await expect(page.locator('#dataset-badge')).toHaveText('Load failed');
@@ -151,7 +151,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       route.fulfill({ status: 200, contentType: 'application/json', body: empty })
     );
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
 
     await expect(page.locator('#dataset-badge')).toHaveText('0 loaded');
@@ -166,7 +166,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
     await page.route('https://server.arcgisonline.com/**', (route) => route.abort('failed'));
     await page.route('https://tile.openstreetmap.org/**', (route) => route.abort('failed'));
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await expect(page.locator('#tile-warning-banner')).toBeVisible();
     await expect(page.locator('#tile-warning-banner')).toContainText('background map is temporarily unavailable');
 
@@ -183,7 +183,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       route.fulfill({ status: 200, contentType: 'application/json', body: xss })
     );
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
 
     await expect(page.locator('.hospital-item-btn')).toHaveCount(1);
@@ -208,7 +208,7 @@ test.describe('Phase D P0 MVP Acceptance Suite (T-001 to T-014, T-020, T-021, T-
       return route.fulfill({ status: 500, contentType: 'text/plain', body: 'Server Error' });
     });
 
-    await page.goto('/');
+    await page.goto('/explore/');
     await page.locator('#load-hospitals-btn').click();
     await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
     await expect(page.locator('.hospital-marker-icon')).toHaveCount(23);

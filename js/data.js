@@ -358,7 +358,7 @@
 
     var opts = options || {};
     var config = App.Config || {};
-    var url = opts.url || config.DATA_URL || './data/hospitals.geojson';
+    var url = opts.url || config.DATA_URL || '/data/hospitals.geojson';
     var timeout = typeof opts.timeout === 'number' ? opts.timeout : config.REQUEST_TIMEOUT_MS || 15000;
 
     return $.ajax({
