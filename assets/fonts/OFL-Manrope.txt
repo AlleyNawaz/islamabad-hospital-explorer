@@ -1,0 +1,6 @@
+Manrope Font — SIL Open Font License (OFL) Version 1.1
+Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
+
+Bundled file: assets/fonts/manrope-latin-var.woff2 (Latin variable weight 400-800)
+Source distribution: Google Fonts Manrope v23 WOFF2 (SIL OFL 1.1)
+License text: https://openfontlicense.org/open-font-license-official-text/
