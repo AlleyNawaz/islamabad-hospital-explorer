@@ -5,11 +5,7 @@ const PNG_1X1 = Buffer.from(
   'base64'
 );
 
-async function stubExternalRequests(page) {
-  await page.route('https://fonts.googleapis.com/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
-  );
-  await page.route('https://fonts.gstatic.com/**', (route) => route.abort());
+async function stubExternalMapTiles(page) {
   await page.route('https://server.arcgisonline.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 })
   );
@@ -18,108 +14,177 @@ async function stubExternalRequests(page) {
   );
 }
 
-test.describe('Three.js Landing Page, Navigation, Fallbacks, and Responsive Suite', () => {
-  test('renders hero, Three.js scene with 23 real GeoJSON markers, and interactive sections with zero errors', async ({
+test.describe('Architectural Atlas Landing Page, Interactive Exhibit, Fallbacks & Explorer Navigation', () => {
+  test('renders separated hero, dynamic provenance counts, real 3D model, and zero console/page errors', async ({
     page
   }) => {
     const consoleErrors = [];
     const pageErrors = [];
+    const externalFontRequests = [];
+
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
     page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('request', (req) => {
+      if (req.url().includes('fonts.googleapis.com') || req.url().includes('fonts.gstatic.com')) {
+        externalFontRequests.push(req.url());
+      }
+    });
 
-    await stubExternalRequests(page);
+    await stubExternalMapTiles(page);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
 
-    // Immediate hero readability & verified reference coordinates
-    await expect(page.locator('h1.hero-title')).toContainText('Healthcare,');
-    await expect(page.locator('h1.hero-title')).toContainText('mapped.');
-    await expect(page.locator('#hero-explore-cta')).toHaveAttribute('href', '/explore/');
-    await expect(page.locator('.geo-stamp')).toContainText('33.6844° N');
+    // Separated editorial hero copy and primary CTA
+    await expect(page.locator('#hero-heading')).toContainText('Islamabad,');
+    await expect(page.locator('#hero-heading')).toContainText('in focus.');
+    await expect(page.locator('.hero-actions a.btn-primary')).toHaveAttribute('href', '/explore/');
+    await expect(page.locator('.hero-coord')).toContainText('33.6844° N / 73.0479° E');
 
-    // Privacy check: no student CMS IDs or private tokens on public landing page
+    // Verify zero overlap between hero copy column and 3D model shell on desktop
+    const layout = await page.evaluate(() => {
+      const h1 = document.getElementById('hero-heading').getBoundingClientRect();
+      const shell = document.getElementById('hero-model-shell').getBoundingClientRect();
+      return { h1Right: h1.right, shellLeft: shell.left };
+    });
+    expect(layout.h1Right).toBeLessThan(layout.shellLeft);
+
+    // Provenance strip dynamically reflects actual GeoJSON dataset (23 total: 10 Public, 12 Private, 1 Unknown)
+    await expect(page.locator('#prov-total')).toHaveText('23 mapped facilities');
+    await expect(page.locator('#prov-public')).toHaveText('10 Public');
+    await expect(page.locator('#prov-private')).toHaveText('12 Private');
+    await expect(page.locator('#prov-unknown')).toHaveText('1 Unknown');
+
+    // Privacy & antislop typography checks (no private CMS IDs, no em dashes, no external Google Fonts)
     const html = await page.content();
     expect(html).not.toMatch(/\b(?:cms[\s_-]*id|student[\s_-]*id|reg(?:istration)?[\s_-]*no\.?)\s*[:#-]?\s*\d{5,8}\b/i);
     expect(html).not.toContain('\u2014');
+    expect(externalFontRequests).toEqual([]);
 
-    // Wait for GeoJSON marker fetch in Three.js scene if WebGL initialized
-    await page.waitForTimeout(800);
-    const status = await page.evaluate(() => window.__IHE_LANDING__?.getSceneStatus());
-    expect(status).toBeTruthy();
-    if (status.webglReady) {
-      expect(status.markerCount).toBe(23);
+    // Verify Three.js telemetry when WebGL is available in headless Chromium
+    await page.waitForTimeout(700);
+    const telemetry = await page.evaluate(() => window.__ATLAS_TELEMETRY__?.());
+    expect(telemetry).toBeTruthy();
+    if (telemetry.webglReady) {
+      expect(telemetry.markerCount).toBe(23);
+      expect(telemetry.drawCalls).toBeLessThan(100);
+      expect(telemetry.triangles).toBeLessThan(200000);
     }
 
-    // Sector focus buttons update active pressed state cleanly
-    await page.locator('[data-sector-focus="central"]').click();
-    await expect(page.locator('[data-sector-focus="central"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-sector-focus="all"]')).toHaveAttribute('aria-pressed', 'false');
-
-    // Capability switcher updates specification panel with real verified details
-    await page.locator('[data-capability="export"]').click();
-    await expect(page.locator('#cap-detail-title')).toContainText('RFC 7946 GeoJSON');
-    await expect(page.locator('#cap-detail-specs')).toContainText('islamabad-hospitals-public.geojson');
-
-    await page.locator('[data-capability="distance"]').click();
-    await expect(page.locator('#cap-detail-title')).toContainText('Haversine');
-
-    // Visible Pause/Resume motion toggle updates root data-motion attribute & persists
-    const motionBtn = page.locator('.nav-desktop [data-motion-toggle]');
-    await motionBtn.click();
-    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
-    await expect(motionBtn).toHaveAttribute('aria-pressed', 'true');
-    await motionBtn.click();
-    await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'reduced');
-
-    // Real preview screenshot loaded cleanly with natural dimensions
-    const previewLoaded = await page.locator('.preview-img').evaluate((img) => {
+    // Real explorer preview image loads cleanly
+    const previewReady = await page.locator('.product-frame img').evaluate((img) => {
       img.scrollIntoView();
-      return img.getAttribute('width') === '1440' && img.getAttribute('height') === '900';
+      return img.getAttribute('src') === '/assets/landing/explorer-preview.webp';
     });
-    expect(previewLoaded).toBe(true);
+    expect(previewReady).toBe(true);
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 
-  test('navigates between / and /explore/, supports refresh and back/forward, and keeps Three.js off /explore/', async ({
+  test('Interactive Atlas Exhibit supports ownership filters, accessible selection, Escape clear, view presets, and motion pause', async ({
     page
   }) => {
-    await stubExternalRequests(page);
+    await stubExternalMapTiles(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    await page.locator('#atlas').scrollIntoViewIfNeeded();
+    await expect(page.locator('#detail-empty')).toContainText('Select a hospital to see its details.');
+    await expect(page.locator('#hospital-selector-list .hospital-row-btn')).toHaveCount(23);
+
+    // Filter to Public (10 records)
+    await page.locator('[data-category-filter="Public"]').click();
+    await expect(page.locator('[data-category-filter="Public"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#hospital-selector-list .hospital-row-btn')).toHaveCount(10);
+
+    // Select PIMS via accessible directory button and verify real GeoJSON fields
+    await page.locator('.hospital-row-btn', { hasText: 'PIMS' }).click();
+    await expect(page.locator('#detail-name')).toContainText('Pakistan Institute of Medical Sciences (PIMS)');
+    await expect(page.locator('#detail-type-text')).toHaveText('Public ownership');
+    await expect(page.locator('#detail-meta')).toContainText('G-8/3');
+    await expect(page.locator('#detail-meta')).toContainText('33.7023° N, 73.0525° E');
+    await expect(page.locator('#detail-meta')).toContainText('campus centroid');
+
+    // Escape clears selection inside Atlas section
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#detail-card')).toBeHidden();
+    await expect(page.locator('#detail-empty')).toBeVisible();
+
+    // Top view & Reset view update controls cleanly
+    await page.locator('#btn-atlas-top').click();
+    await expect(page.locator('#btn-atlas-top')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#btn-atlas-overview')).toHaveAttribute('aria-pressed', 'false');
+
+    await page.locator('#btn-atlas-reset').click();
+    await expect(page.locator('#btn-atlas-overview')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-category-filter="All"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#hospital-selector-list .hospital-row-btn')).toHaveCount(23);
+
+    // Unified Pause/Resume motion toggle syncs across Hero & Atlas
+    const heroPauseBtn = page.locator('#hero [data-motion-toggle]');
+    const atlasPauseBtn = page.locator('#atlas [data-motion-toggle]');
+    await atlasPauseBtn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+    await expect(heroPauseBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(atlasPauseBtn).toHaveAttribute('aria-pressed', 'true');
+
+    await atlasPauseBtn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'full');
+    await expect(heroPauseBtn).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('navigates between / and /explore/, preserves explicit Load hospitals AJAX, and keeps Three.js off /explore/', async ({
+    page
+  }) => {
+    await stubExternalMapTiles(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     const threeRequestsOnExplore = [];
+    const prematureExploreDataRequests = [];
+    let onExploreBeforeClick = false;
+
     page.on('request', (req) => {
-      if (page.url().includes('/explore') && req.url().includes('/assets/vendor/three/')) {
-        threeRequestsOnExplore.push(req.url());
+      if (page.url().includes('/explore')) {
+        if (req.url().includes('/assets/vendor/three/') || req.url().includes('/landing/')) {
+          threeRequestsOnExplore.push(req.url());
+        }
+        if (onExploreBeforeClick && req.url().includes('/data/hospitals.geojson')) {
+          prematureExploreDataRequests.push(req.url());
+        }
       }
     });
 
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'networkidle' });
+    onExploreBeforeClick = true;
     await Promise.all([
       page.waitForURL('**/explore/'),
-      page.locator('#hero-explore-cta').click()
+      page.locator('.hero-actions a.btn-primary').click()
     ]);
 
-    // Explorer starts in clean idle state and loads 23 hospitals on explicit click
+    // Explorer opens idle with zero premature hospital GeoJSON requests
     await expect(page.locator('#hospital-map')).toBeVisible();
     await expect(page.locator('#load-hospitals-btn')).toHaveText('Load hospitals');
+    await expect(page.locator('#dataset-badge')).toHaveText('Not loaded');
+    expect(prematureExploreDataRequests).toEqual([]);
+
+    // Explicit click fetches GeoJSON via jQuery AJAX
+    onExploreBeforeClick = false;
     await page.locator('#load-hospitals-btn').click();
     await expect(page.locator('#dataset-badge')).toHaveText('23 loaded');
 
-    // Refresh on /explore/ keeps explorer functional without loading Three.js
+    // Refresh on /explore/ keeps explorer functional without loading Three.js or landing scripts
     await page.reload();
     await expect(page.locator('#load-hospitals-btn')).toHaveText('Load hospitals');
     expect(threeRequestsOnExplore).toEqual([]);
 
-    // Navigate Back to Home via header Home link
+    // Home link returns cleanly to /
     await Promise.all([
       page.waitForURL((url) => url.pathname === '/'),
       page.locator('#nav-home-link').click()
     ]);
-    await expect(page.locator('h1.hero-title')).toContainText('Healthcare,');
+    await expect(page.locator('#hero-heading')).toContainText('Islamabad,');
 
     // Browser back returns to /explore/
     await page.goBack();
@@ -127,11 +192,13 @@ test.describe('Three.js Landing Page, Navigation, Fallbacks, and Responsive Suit
     await expect(page.locator('#hospital-map')).toBeVisible();
   });
 
-  test('WebGL-unavailable fallback remains visually coherent and navigable with zero errors', async ({ page }) => {
+  test('WebGL-unavailable fallback keeps static model poster, accessible directory, and explore link functional', async ({
+    page
+  }) => {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    await stubExternalRequests(page);
+    await stubExternalMapTiles(page);
     await page.addInitScript(() => {
       const orig = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -142,38 +209,64 @@ test.describe('Three.js Landing Page, Navigation, Fallbacks, and Responsive Suit
       };
     });
 
-    await page.goto('/');
-    await page.waitForTimeout(400);
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(300);
 
-    const status = await page.evaluate(() => window.__IHE_LANDING__?.getSceneStatus());
-    expect(status.webglReady).toBe(false);
-    await expect(page.locator('.scene-fallback svg')).toBeVisible();
-    await expect(page.locator('#hero-explore-cta')).toBeVisible();
-    await expect(page.locator('#scene-hint-note')).toContainText('Static topographic illustration');
+    const tel = await page.evaluate(() => window.__ATLAS_TELEMETRY__?.());
+    expect(tel.webglReady).toBe(false);
+    await expect(page.locator('#hero-scene-status')).toContainText(
+      'The 3D preview is unavailable. You can still open the map.'
+    );
+    await expect(page.locator('.hero-actions a.btn-primary')).toBeVisible();
+    await expect(page.locator('#hospital-selector-list .hospital-row-btn')).toHaveCount(23);
     expect(pageErrors).toEqual([]);
   });
 
-  test('responsive widths (320, 390, 430, 768, 1024, 1440, 1920) have zero horizontal overflow and accessible mobile menu', async ({
+  test('Dataset-404 failure shows truthful unavailable status instead of fabricated counts', async ({ page }) => {
+    await stubExternalMapTiles(page);
+    await page.route('**/data/hospitals.geojson', (route) =>
+      route.fulfill({ status: 404, contentType: 'text/plain', body: 'Not Found' })
+    );
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(page.locator('#prov-total')).toHaveText('Data unavailable');
+    await expect(page.locator('#detail-empty')).toContainText('Hospital dataset unavailable');
+    await expect(page.locator('.hero-actions a.btn-primary')).toHaveAttribute('href', '/explore/');
+  });
+
+  test('all six required viewports (320..1920) have zero horizontal overflow and accessible mobile controls', async ({
     page
   }) => {
-    await stubExternalRequests(page);
+    await stubExternalMapTiles(page);
 
-    for (const width of [320, 390, 430, 768, 1024, 1440, 1920]) {
-      await page.setViewportSize({ width, height: 844 });
-      await page.goto('/');
+    for (const vp of [
+      { width: 320, height: 640 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1280, height: 800 },
+      { width: 1440, height: 900 },
+      { width: 1920, height: 1080 }
+    ]) {
+      await page.setViewportSize(vp);
+      await page.goto('/', { waitUntil: 'networkidle' });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth
       );
-      expect(overflow, `Horizontal overflow detected on / at ${width}px`).toBeLessThanOrEqual(1);
+      expect(overflow, `Horizontal overflow on / at ${vp.width}x${vp.height}`).toBeLessThanOrEqual(1);
     }
 
-    // Mobile drawer opens, shows Launch Map, and closes cleanly with Escape
+    // Mobile disclosure menu opens, closes on Escape, and restores focus to trigger
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    await page.locator('#mobile-menu-btn').click();
-    await expect(page.locator('#mobile-drawer')).toBeVisible();
-    await expect(page.locator('#mobile-drawer a[href="/explore/"]')).toBeVisible();
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.locator('#mobile-menu-toggle').click();
+    await expect(page.locator('#mobile-nav-panel')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#mobile-drawer')).toBeHidden();
+    await expect(page.locator('#mobile-nav-panel')).toBeHidden();
+    await expect(page.locator('#mobile-menu-toggle')).toBeFocused();
+
+    // Mobile native select selects hospital cleanly without scroll trap
+    await page.locator('#mobile-hospital-select').selectOption('ISB-HOSP-001');
+    await expect(page.locator('#detail-name')).toContainText('PIMS');
   });
 });
