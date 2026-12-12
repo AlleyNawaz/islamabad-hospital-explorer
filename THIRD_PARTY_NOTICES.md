@@ -16,6 +16,12 @@ This application vendors pinned browser distribution builds of its runtime libra
 - **Upstream:** https://leafletjs.com/ (npm package `leaflet@1.9.4`)
 - **Purpose:** Interactive Web GIS slippy map, GeoJSON vector layer rendering, hospital markers, popups, scale bar, and bounds controls.
 
+### Three.js 0.175.0
+- **Location:** `assets/vendor/three/three.module.min.js`, `assets/vendor/three/three.core.min.js`
+- **License:** MIT License (`assets/vendor/three/LICENSE`)
+- **Upstream:** https://threejs.org/ (npm package `three@0.175.0`)
+- **Purpose:** Interactive 3D cartographic relief scene, elevation contours, and projected hospital markers on the landing page (`/`). Loaded only on the landing page; not loaded on `/explore/`.
+
 ## Basemap and Geographic Data Attribution
 
 ### OpenStreetMap Tiles and Contributors
