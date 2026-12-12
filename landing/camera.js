@@ -1,170 +1,67 @@
 /**
- * Scroll-driven, pointer-damped Three.js Camera Choreography.
- * Uses native scroll progress across DOM story sections without scroll hijacking.
+ * Single Camera Rig Controller for Architectural Atlas.
+ * Computes safe framing from the model's exact 3D bounding box so the raised limestone
+ * slab, Margalla Hills crest, shadows, and hospital markers stay cleanly framed on
+ * every desktop, tablet, mobile, and ultrawide viewport without cropping.
  */
 
-const CHAPTER_KEYFRAMES = [
-  {
-    id: 'hero',
-    // Sculptural 3/4 view placing Islamabad city & Margalla Hills cleanly on the right of hero copy
-    pos: [8.4, 8.6, 13.8],
-    target: [-3.4, 1.15, -2.4],
-    markerEmphasis: 0.72,
-    contourBoost: 1.15
-  },
-  {
-    id: 'the-problem',
-    // Higher basin survey highlighting geographic spread across sectors and outer zones
-    pos: [15.4, 14.5, 13.4],
-    target: [2.2, 0.4, 1.5],
-    markerEmphasis: 0.80,
-    contourBoost: 1.1
-  },
-  {
-    id: 'connected-city',
-    // Low intimate glide over central G-6 / G-8 / H-8 corridor framed cleanly to the left of right-docked text
-    pos: [-8.2, 6.2, 9.2],
-    target: [3.6, 0.75, -1.6],
-    markerEmphasis: 1.0,
-    contourBoost: 1.18
-  },
-  {
-    id: 'features',
-    // Balanced diagonal orbit displaying Public vs Private spatial distribution
-    pos: [9.2, 11.2, 11.8],
-    target: [1.0, 0.5, 0.4],
-    markerEmphasis: 0.95,
-    contourBoost: 1.05
-  },
-  {
-    id: 'pipeline',
-    // High near-cartographic top-down view emphasizing WGS84 graticule & contours
-    pos: [2.2, 21.5, 7.6],
-    target: [1.6, 0.0, 0.6],
-    markerEmphasis: 0.85,
-    contourBoost: 1.45
-  },
-  {
-    id: 'preview',
-    // Calm recessed altitude behind real Explorer preview screenshot
-    pos: [11.5, 15.8, 17.5],
-    target: [1.5, 0.4, 0.5],
-    markerEmphasis: 0.5,
-    contourBoost: 0.9
-  },
-  {
-    id: 'about',
-    // Gentle side elevation toward the northern foothills
-    pos: [-11.0, 12.2, 15.2],
-    target: [1.2, 0.9, -1.6],
-    markerEmphasis: 0.55,
-    contourBoost: 1.0
-  },
-  {
-    id: 'launch',
-    // Dramatic low twilight vista looking across the illuminated city toward Margalla Hills
-    pos: [4.2, 6.2, 16.4],
-    target: [0.6, 1.6, -4.6],
-    markerEmphasis: 1.0,
-    contourBoost: 1.2
-  }
-];
-
-const REGION_OVERRIDES = {
-  central: { pos: [-5.4, 5.4, 5.8], target: [1.1, 0.7, -2.0] },
-  corridor: { pos: [-7.2, 6.4, 11.2], target: [-1.4, 0.4, 2.2] },
-  outer: { pos: [17.5, 11.2, 16.8], target: [8.4, 0.5, 3.8] }
-};
-
-function smooth(t) {
-  return t * t * (3 - 2 * t);
+function degToRad(deg) {
+  return (deg * Math.PI) / 180;
 }
 
-export function createCameraRig(THREE, camera, options = {}) {
-  const isMobile = Boolean(options.isMobile);
-  const mobileScale = isMobile ? 1.24 : 1.0;
+export function createAtlasCameraController(THREE, camera, modelBounds) {
+  const center = new THREE.Vector3();
+  const size = new THREE.Vector3();
+  modelBounds.getCenter(center);
+  modelBounds.getSize(size);
+  const boundingRadius = Math.hypot(size.x * 0.5, size.z * 0.5) * 1.06;
 
-  // Pre-allocated vectors (zero per-frame heap allocations)
-  const currentPos = new THREE.Vector3(
-    CHAPTER_KEYFRAMES[0].pos[0] * mobileScale,
-    CHAPTER_KEYFRAMES[0].pos[1] * mobileScale,
-    CHAPTER_KEYFRAMES[0].pos[2] * mobileScale
-  );
-  const currentTarget = new THREE.Vector3(...CHAPTER_KEYFRAMES[0].target);
-  const desiredPos = currentPos.clone();
-  const desiredTarget = currentTarget.clone();
-  const focusPos = new THREE.Vector3();
-  const focusTarget = new THREE.Vector3();
+  // One canonical camera state (spherical coordinates around target)
+  const curTarget = new THREE.Vector3(center.x, 0.15, center.z);
+  const dstTarget = curTarget.clone();
+
+  let curYaw = degToRad(-38);
+  let curElev = degToRad(36);
+  let curDistMult = 1.04;
+
+  let dstYaw = curYaw;
+  let dstElev = curElev;
+  let dstDistMult = curDistMult;
 
   let pointerX = 0;
   let pointerY = 0;
   let smoothPointerX = 0;
   let smoothPointerY = 0;
 
-  let activeChapter = 'hero';
-  let regionOverride = null;
-  let launching = false;
-  let markerEmphasis = CHAPTER_KEYFRAMES[0].markerEmphasis;
-  let contourBoost = CHAPTER_KEYFRAMES[0].contourBoost;
+  let mode = 'hero'; // hero | exhibit-overview | exhibit-top | exhibit-focus
+  let focusWorldPos = null;
+  let heroScrollProgress = 0;
+  let entranceElapsed = 0;
 
-  const sectionEls = CHAPTER_KEYFRAMES.map((kf) => ({
-    kf,
-    el: document.getElementById(kf.id)
-  })).filter((entry) => Boolean(entry.el));
+  const camPos = new THREE.Vector3();
 
-  function computeScrollPose() {
-    if (sectionEls.length === 0) {
-      return {
-        pos: CHAPTER_KEYFRAMES[0].pos,
-        target: CHAPTER_KEYFRAMES[0].target,
-        markerEmphasis: CHAPTER_KEYFRAMES[0].markerEmphasis,
-        contourBoost: CHAPTER_KEYFRAMES[0].contourBoost,
-        chapterId: 'hero'
-      };
+  function computeBaseDistance(aspect) {
+    const vFov = degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(0.5, aspect));
+    const minHalfFov = Math.min(vFov / 2, hFov / 2);
+    // Keep entire raised architectural slab occupying ~82-88% of canvas shell with shadow margin
+    return (boundingRadius / Math.sin(minHalfFov)) * 0.85;
+  }
+
+  function setMode(nextMode, options = {}) {
+    mode = nextMode;
+    if (options.focusPoint) {
+      focusWorldPos = options.focusPoint;
+    } else if (nextMode !== 'exhibit-focus') {
+      focusWorldPos = null;
     }
-
-    const viewportMid = window.scrollY + window.innerHeight * 0.44;
-    let idxA = 0;
-    let idxB = 0;
-    let blend = 0;
-
-    for (let i = 0; i < sectionEls.length; i += 1) {
-      const top = sectionEls[i].el.offsetTop;
-      if (viewportMid >= top) {
-        idxA = i;
-      }
+    if (options.immediate) {
+      applyTargets(0, true);
     }
+  }
 
-    idxB = Math.min(sectionEls.length - 1, idxA + 1);
-    if (idxB > idxA) {
-      const topA = sectionEls[idxA].el.offsetTop;
-      const topB = sectionEls[idxB].el.offsetTop;
-      const span = Math.max(1, topB - topA);
-      blend = smooth(Math.max(0, Math.min(1, (viewportMid - topA) / span)));
-    }
-
-    const a = sectionEls[idxA].kf;
-    const b = sectionEls[idxB].kf;
-    const dominant = blend > 0.52 ? b : a;
-
-    const outPos = [
-      (a.pos[0] + (b.pos[0] - a.pos[0]) * blend) * mobileScale,
-      (a.pos[1] + (b.pos[1] - a.pos[1]) * blend) * mobileScale,
-      (a.pos[2] + (b.pos[2] - a.pos[2]) * blend) * mobileScale
-    ];
-    const outTarget = [
-      a.target[0] + (b.target[0] - a.target[0]) * blend,
-      a.target[1] + (b.target[1] - a.target[1]) * blend,
-      a.target[2] + (b.target[2] - a.target[2]) * blend
-    ];
-
-    return {
-      pos: outPos,
-      target: outTarget,
-      markerEmphasis: a.markerEmphasis + (b.markerEmphasis - a.markerEmphasis) * blend,
-      contourBoost: a.contourBoost + (b.contourBoost - a.contourBoost) * blend,
-      chapterId: dominant.id
-    };
+  function setHeroScrollProgress(progress) {
+    heroScrollProgress = Math.max(0, Math.min(1, progress));
   }
 
   function setPointer(nx, ny) {
@@ -172,74 +69,108 @@ export function createCameraRig(THREE, camera, options = {}) {
     pointerY = Math.max(-1, Math.min(1, ny));
   }
 
-  function setRegionOverride(regionKey) {
-    regionOverride = REGION_OVERRIDES[regionKey] || null;
+  function resetPointer() {
+    pointerX = 0;
+    pointerY = 0;
   }
 
-  function triggerLaunchDive() {
-    launching = true;
-  }
+  function applyTargets(elapsed, reducedMotion) {
+    if (mode === 'hero') {
+      // Gentle entrance settle (<= 4 deg over 680ms) + restrained hero scroll yaw (<= 10 deg)
+      const settle = reducedMotion ? 1 : Math.min(1, entranceElapsed / 0.72);
+      const settleEase = 1 - Math.pow(1 - settle, 3);
+      const settleOffset = (1 - settleEase) * degToRad(-4.0);
+      const scrollYaw = reducedMotion ? 0 : heroScrollProgress * degToRad(10.0);
+      const scrollElev = reducedMotion ? 0 : heroScrollProgress * degToRad(4.5);
+      const scrollDist = reducedMotion ? 0 : heroScrollProgress * -0.08;
+      // Subtle slow idle orbit (max +/-2.4 deg over 14s cycle)
+      const idleYaw = reducedMotion ? 0 : Math.sin(elapsed * 0.44) * degToRad(2.4);
 
-  function update(elapsed, dt, reducedMotion) {
-    const pose = computeScrollPose();
-    activeChapter = pose.chapterId;
-
-    if (launching) {
-      // Brief forward glide into central Islamabad before navigating to /explore/
-      desiredPos.set(1.2, 3.2, 3.6);
-      desiredTarget.set(0.8, 0.4, -1.6);
-      markerEmphasis = 1.0;
-      contourBoost = 1.4;
-    } else if (regionOverride && activeChapter === 'connected-city') {
-      focusPos.set(
-        regionOverride.pos[0] * mobileScale,
-        regionOverride.pos[1] * mobileScale,
-        regionOverride.pos[2] * mobileScale
+      dstTarget.set(center.x, 0.22, center.z - 0.12);
+      dstYaw = degToRad(-36) + settleOffset + scrollYaw + idleYaw;
+      dstElev = degToRad(32.5) + scrollElev;
+      dstDistMult = 1.0 + scrollDist;
+    } else if (mode === 'exhibit-top') {
+      dstTarget.set(center.x, 0.1, center.z);
+      dstYaw = degToRad(-6);
+      dstElev = degToRad(74);
+      dstDistMult = 0.98;
+    } else if (mode === 'exhibit-focus' && focusWorldPos) {
+      // Gently bias target toward selected hospital while keeping entire slab cleanly framed
+      dstTarget.set(
+        center.x + (focusWorldPos.x - center.x) * 0.18,
+        focusWorldPos.y + 0.1,
+        center.z + (focusWorldPos.z - center.z) * 0.16
       );
-      focusTarget.set(...regionOverride.target);
-      desiredPos.copy(focusPos);
-      desiredTarget.copy(focusTarget);
-      markerEmphasis = 1.0;
-      contourBoost = 1.15;
+      dstYaw = degToRad(-33);
+      dstElev = degToRad(36.5);
+      dstDistMult = 0.99;
     } else {
-      desiredPos.set(pose.pos[0], pose.pos[1], pose.pos[2]);
-      desiredTarget.set(pose.target[0], pose.target[1], pose.target[2]);
-      markerEmphasis = pose.markerEmphasis;
-      contourBoost = pose.contourBoost;
+      // exhibit-overview
+      const idleYaw = reducedMotion ? 0 : Math.sin(elapsed * 0.36) * degToRad(2.0);
+      dstTarget.set(center.x, 0.2, center.z - 0.1);
+      dstYaw = degToRad(-40) + idleYaw;
+      dstElev = degToRad(33.5);
+      dstDistMult = 1.0;
+    }
+  }
+
+  function update(elapsed, dt, aspect, reducedMotion, allowPointer) {
+    if (!reducedMotion) {
+      entranceElapsed = Math.min(1.0, entranceElapsed + dt);
+    } else {
+      entranceElapsed = 1.0;
     }
 
-    // Restrained idle drift + subtle bounded desktop pointer parallax
-    if (!reducedMotion && !launching) {
-      const idleX = Math.sin(elapsed * 0.24) * 0.48;
-      const idleY = Math.cos(elapsed * 0.19) * 0.22;
-      const pointerDamp = 1 - Math.exp(-5.0 * dt);
-      smoothPointerX += (pointerX - smoothPointerX) * pointerDamp;
-      smoothPointerY += (pointerY - smoothPointerY) * pointerDamp;
+    applyTargets(elapsed, reducedMotion);
 
-      const parallaxScale = isMobile ? 0 : 1;
-      desiredPos.x += idleX + smoothPointerX * 0.72 * parallaxScale;
-      desiredPos.y += idleY - smoothPointerY * 0.34 * parallaxScale;
-    }
+    const pDamp = reducedMotion ? 1 : 1 - Math.exp(-5.0 * dt);
+    const tx = allowPointer && !reducedMotion ? pointerX : 0;
+    const ty = allowPointer && !reducedMotion ? pointerY : 0;
+    smoothPointerX += (tx - smoothPointerX) * pDamp;
+    smoothPointerY += (ty - smoothPointerY) * pDamp;
 
-    const damp = reducedMotion ? 1 : 1 - Math.exp(-(launching ? 9.5 : 5.4) * dt);
-    currentPos.lerp(desiredPos, damp);
-    currentTarget.lerp(desiredTarget, damp);
+    const finalYaw = dstYaw + smoothPointerX * degToRad(2.4);
+    const finalElev = Math.max(
+      degToRad(24),
+      Math.min(degToRad(82), dstElev - smoothPointerY * degToRad(1.8))
+    );
 
-    camera.position.copy(currentPos);
-    camera.lookAt(currentTarget);
+    const damp = reducedMotion ? 1 : 1 - Math.exp(-6.2 * dt);
+    curTarget.lerp(dstTarget, damp);
+    curYaw += (finalYaw - curYaw) * damp;
+    curElev += (finalElev - curElev) * damp;
+    curDistMult += (dstDistMult - curDistMult) * damp;
 
-    return {
-      chapterId: activeChapter,
-      markerEmphasis,
-      contourBoost
-    };
+    const dist = computeBaseDistance(aspect) * curDistMult;
+    const horiz = dist * Math.cos(curElev);
+
+    camPos.set(
+      curTarget.x + horiz * Math.sin(curYaw),
+      curTarget.y + dist * Math.sin(curElev),
+      curTarget.z + horiz * Math.cos(curYaw)
+    );
+
+    camera.position.copy(camPos);
+    camera.lookAt(curTarget);
+  }
+
+  function isSettled() {
+    return (
+      Math.abs(dstYaw - curYaw) < 0.001 &&
+      Math.abs(dstElev - curElev) < 0.001 &&
+      Math.abs(dstDistMult - curDistMult) < 0.001 &&
+      curTarget.distanceTo(dstTarget) < 0.005
+    );
   }
 
   return {
-    update,
+    setMode,
+    setHeroScrollProgress,
     setPointer,
-    setRegionOverride,
-    triggerLaunchDive,
-    getActiveChapter: () => activeChapter
+    resetPointer,
+    update,
+    isSettled,
+    getMode: () => mode
   };
 }

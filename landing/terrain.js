@@ -1,177 +1,146 @@
 /**
- * Stylized 3D Cartographic Relief Terrain for Islamabad Capital Territory.
+ * Architectural Scale Model Terrain Builder for Islamabad Capital Territory.
  *
- * Projection:
- *   Local equirectangular tangent-plane projection centered on Islamabad reference
- *   coordinates (33.6844 N, 73.0479 E) with cos(33.6844 deg) longitudinal scaling.
- *   All 23 verified hospitals from /data/hospitals.geojson are projected through
- *   projectLatLng(lat, lng) so their relative spatial geometry stays faithful.
+ * Uses a single consistent equirectangular local projection derived from the real
+ * SRTM 30m DEM extent (assets/landing/islamabad-dem.json):
+ *   west: 72.92 E .. east: 73.24 E (~29.65 km)
+ *   south: 33.51 N .. north: 33.80 N (~32.07 km)
+ * Horizontal scale: 1 world unit = 1.8532 km identically along X (East) and Z (South).
+ * Vertical scale:   2.8x elevation exaggeration above min DEM elevation (406m).
  *
- * Topography note:
- *   The terrain surface, Margalla Hills northern ridge, Rawal Lake depression, and
- *   rotated 26-degree arterial grid are procedural cartographic relief illustrations
- *   meant for visual orientation; the Leaflet explorer at /explore/ is authoritative.
+ * Draped with lawful OpenStreetMap primary/trunk/motorway roads and Rawal Lake water
+ * polygon (assets/landing/islamabad-vectors.json, ODbL 1.0) plus real marching-squares
+ * 100m elevation contours. Zero fabricated buildings or invented roads.
  */
 
-export const ISLAMABAD_ORIGIN = Object.freeze({
-  lat: 33.6844,
-  lng: 73.0479
-});
+const WORLD_WIDTH = 16.0;
+const VERTICAL_EXAGGERATION = 2.8;
+const SLAB_DEPTH = 0.82;
 
-const COS_REF_LAT = Math.cos((ISLAMABAD_ORIGIN.lat * Math.PI) / 180);
-export const WORLD_SCALE = 88;
+export function createTerrainProjection(dem) {
+  const { west, east, south, north } = dem.extent;
+  const centerLat = (south + north) / 2;
+  const widthKm = (east - west) * 111.32 * Math.cos((centerLat * Math.PI) / 180);
+  const depthKm = (north - south) * 110.574;
+  const kmPerUnit = widthKm / WORLD_WIDTH;
+  const worldDepth = depthKm / kmPerUnit;
 
-// Terrain slab dimensions & center (covers all 23 verified ICT hospitals + Margalla backdrop)
-const TERRAIN_W = 46;
-const TERRAIN_D = 44;
-const TERRAIN_OFFSET_X = 2.0;
-const TERRAIN_OFFSET_Z = 1.6;
+  const gridSize = dem.grid_size;
+  const elevations = dem.elevations;
+  const minM = dem.min_elevation_m;
+  const maxM = dem.max_elevation_m;
 
-// Islamabad sector grid orientation (~26 deg counterclockwise from E-W)
-const GRID_ANGLE = (26 * Math.PI) / 180;
-const COS_GRID = Math.cos(GRID_ANGLE);
-const SIN_GRID = Math.sin(GRID_ANGLE);
-
-export function projectLatLng(lat, lng) {
-  const x = (lng - ISLAMABAD_ORIGIN.lng) * COS_REF_LAT * WORLD_SCALE;
-  const z = -(lat - ISLAMABAD_ORIGIN.lat) * WORLD_SCALE;
-  return { x, z };
-}
-
-function hash2D(ix, iz) {
-  const n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453123;
-  return n - Math.floor(n);
-}
-
-function valueNoise(x, z) {
-  const ix = Math.floor(x);
-  const iz = Math.floor(z);
-  const fx = x - ix;
-  const fz = z - iz;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uz = fz * fz * (3 - 2 * fz);
-
-  const a = hash2D(ix, iz);
-  const b = hash2D(ix + 1, iz);
-  const c = hash2D(ix, iz + 1);
-  const d = hash2D(ix + 1, iz + 1);
-
-  return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
-}
-
-function fbm(x, z, octaves = 4) {
-  let sum = 0;
-  let amp = 0.5;
-  let freq = 1;
-  for (let i = 0; i < octaves; i += 1) {
-    sum += amp * valueNoise(x * freq, z * freq);
-    freq *= 2.04;
-    amp *= 0.5;
+  function projectLonLat(lng, lat) {
+    const u = (lng - west) / (east - west);
+    const v = (north - lat) / (north - south);
+    const x = (u - 0.5) * WORLD_WIDTH;
+    const z = (v - 0.5) * worldDepth;
+    return { x, z, u, v, inside: u >= 0 && u <= 1 && v >= 0 && v <= 1 };
   }
-  return sum;
-}
 
-function ridgeFbm(x, z, octaves = 4) {
-  let sum = 0;
-  let amp = 0.55;
-  let freq = 1;
-  for (let i = 0; i < octaves; i += 1) {
-    const n = valueNoise(x * freq, z * freq);
-    const ridge = 1 - Math.abs(n * 2 - 1);
-    sum += amp * ridge * ridge;
-    freq *= 2.12;
-    amp *= 0.48;
+  function sampleMetersByUV(u, v) {
+    const cu = Math.max(0, Math.min(1, u));
+    const cv = Math.max(0, Math.min(1, v));
+    const gx = cu * (gridSize - 1);
+    const gz = cv * (gridSize - 1);
+    const ix0 = Math.floor(gx);
+    const iz0 = Math.floor(gz);
+    const ix1 = Math.min(gridSize - 1, ix0 + 1);
+    const iz1 = Math.min(gridSize - 1, iz0 + 1);
+    const fx = gx - ix0;
+    const fz = gz - iz0;
+
+    const h00 = elevations[iz0 * gridSize + ix0];
+    const h10 = elevations[iz0 * gridSize + ix1];
+    const h01 = elevations[iz1 * gridSize + ix0];
+    const h11 = elevations[iz1 * gridSize + ix1];
+
+    return (
+      h00 * (1 - fx) * (1 - fz) +
+      h10 * fx * (1 - fz) +
+      h01 * (1 - fx) * fz +
+      h11 * fx * fz
+    );
   }
-  return sum;
-}
 
-function smoothstep(edge0, edge1, x) {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
+  function metersToWorldY(elevM) {
+    const deltaKm = (elevM - minM) / 1000;
+    return (deltaKm / kmPerUnit) * VERTICAL_EXAGGERATION;
+  }
+
+  function sampleWorldHeight(x, z) {
+    const u = x / WORLD_WIDTH + 0.5;
+    const v = z / worldDepth + 0.5;
+    return metersToWorldY(sampleMetersByUV(u, v));
+  }
+
+  function projectPointToSurface(lng, lat) {
+    const p = projectLonLat(lng, lat);
+    const elevM = sampleMetersByUV(p.u, p.v);
+    const y = metersToWorldY(elevM);
+    return { x: p.x, y, z: p.z, elevM, inside: p.inside };
+  }
+
+  return {
+    extent: dem.extent,
+    worldWidth: WORLD_WIDTH,
+    worldDepth,
+    kmPerUnit,
+    minM,
+    maxM,
+    slabDepth: SLAB_DEPTH,
+    exaggeration: VERTICAL_EXAGGERATION,
+    projectLonLat,
+    sampleMetersByUV,
+    sampleWorldHeight,
+    metersToWorldY,
+    projectPointToSurface
+  };
 }
 
 /**
- * Deterministic elevation field for the Islamabad relief illustration.
- * North-northwest rises into the Margalla Hills ridge; southeast dips into Rawal Lake.
+ * Extracts clean marching-squares elevation contours directly from the real SRTM DEM grid.
  */
-export function getTerrainHeight(x, z) {
-  // Rotate into Islamabad's real SW-NE axis (u = along foothills NE, v = toward Margalla NW)
-  const u = x * COS_GRID - z * SIN_GRID;
-  const v = -(x * SIN_GRID + z * COS_GRID);
+function buildRealContourGeometry(THREE, proj, sampleStep, contourMeters) {
+  const segs = Math.floor(128 / sampleStep);
+  const xs = new Float32Array(segs + 1);
+  const zs = new Float32Array(segs + 1);
+  const hs = new Float32Array((segs + 1) * (segs + 1));
 
-  // Margalla Hills escarpment rising north of Sector E-9 / E-8 / F-7 / F-6
-  const foothillStart = 3.2 + Math.sin(u * 0.18) * 1.15;
-  const margallaMask = smoothstep(foothillStart, foothillStart + 8.5, v);
-  const secondarySpur = smoothstep(foothillStart - 1.4, foothillStart + 3.2, v) * 0.45;
-  const ridgeDetail = ridgeFbm(u * 0.16 + 3.4, v * 0.22 + 1.2, 4);
-  const mountainHeight = (margallaMask * 4.45 + secondarySpur) * (0.58 + ridgeDetail * 0.85);
-
-  // Subtle eastern Murree/Bhara Kahu foothills swell
-  const eastHillsMask = smoothstep(9.5, 19.5, x) * smoothstep(3.5, -9.0, z);
-  const eastHills = eastHillsMask * (1.2 + ridgeFbm(x * 0.18, z * 0.18, 3) * 1.1);
-
-  // Shakarparian gentle wooded knoll south of Zero Point
-  const spDx = x - 2.3;
-  const spDz = z - 0.1;
-  const shakarparian = Math.exp(-(spDx * spDx * 0.28 + spDz * spDz * 0.42)) * 0.62;
-
-  // Rawal Lake basin depression southeast of G-6 / F-6
-  const lakeDx = (x - 5.6) / 2.6;
-  const lakeDz = (z + 0.9) / 1.75;
-  const lakeDist = lakeDx * lakeDx + lakeDz * lakeDz;
-  const lakeDepression = Math.exp(-lakeDist * 1.75) * 0.48;
-
-  // Gentle basin undulation across urban sectors
-  const plainUndulation = (fbm(x * 0.11 + 8.1, z * 0.11 + 4.7, 3) - 0.45) * 0.34;
-  const northSlope = smoothstep(-8, 5, v) * 0.36;
-
-  // Soft outer taper so edges blend smoothly into distant fog
-  const edgeX = smoothstep(TERRAIN_W * 0.5, TERRAIN_W * 0.36, Math.abs(x - TERRAIN_OFFSET_X));
-  const edgeZ = smoothstep(TERRAIN_D * 0.5, TERRAIN_D * 0.36, Math.abs(z - TERRAIN_OFFSET_Z));
-  const edgeFade = edgeX * edgeZ;
-
-  const rawHeight =
-    (mountainHeight + eastHills + shakarparian + northSlope + plainUndulation - lakeDepression) *
-    (0.32 + 0.68 * edgeFade);
-
-  return Math.max(-0.28, rawHeight);
-}
-
-/**
- * Extracts real elevation isolines via marching squares directly from the terrain height grid.
- */
-function buildContourGeometry(THREE, gridX, gridZ, heights, xs, zs, levels) {
-  const majorPositions = [];
-  const minorPositions = [];
-
-  function interp(v0, v1, level) {
-    const denom = v1 - v0;
-    if (Math.abs(denom) < 1e-6) return 0.5;
-    return (level - v0) / denom;
+  for (let i = 0; i <= segs; i += 1) {
+    const t = i / segs;
+    xs[i] = (t - 0.5) * proj.worldWidth;
+    zs[i] = (t - 0.5) * proj.worldDepth;
+  }
+  for (let iz = 0; iz <= segs; iz += 1) {
+    const v = iz / segs;
+    for (let ix = 0; ix <= segs; ix += 1) {
+      const u = ix / segs;
+      hs[iz * (segs + 1) + ix] = proj.sampleMetersByUV(u, v);
+    }
   }
 
-  for (let li = 0; li < levels.length; li += 1) {
-    const level = levels[li];
-    const target = li % 3 === 0 ? majorPositions : minorPositions;
-    const yLift = level + 0.032;
+  const positions = [];
+  function interp(a, b, lvl) {
+    const d = b - a;
+    return Math.abs(d) < 1e-6 ? 0.5 : (lvl - a) / d;
+  }
 
-    for (let iz = 0; iz < gridZ; iz += 1) {
-      for (let ix = 0; ix < gridX; ix += 1) {
-        const i00 = iz * (gridX + 1) + ix;
-        const i10 = i00 + 1;
-        const i01 = i00 + (gridX + 1);
-        const i11 = i01 + 1;
-
-        const h00 = heights[i00];
-        const h10 = heights[i10];
-        const h11 = heights[i11];
-        const h01 = heights[i01];
+  for (const levelM of contourMeters) {
+    const y = proj.metersToWorldY(levelM) + 0.015;
+    for (let iz = 0; iz < segs; iz += 1) {
+      for (let ix = 0; ix < segs; ix += 1) {
+        const i00 = iz * (segs + 1) + ix;
+        const h00 = hs[i00];
+        const h10 = hs[i00 + 1];
+        const h01 = hs[i00 + segs + 1];
+        const h11 = hs[i00 + segs + 2];
 
         let mask = 0;
-        if (h00 >= level) mask |= 1;
-        if (h10 >= level) mask |= 2;
-        if (h11 >= level) mask |= 4;
-        if (h01 >= level) mask |= 8;
+        if (h00 >= levelM) mask |= 1;
+        if (h10 >= levelM) mask |= 2;
+        if (h11 >= levelM) mask |= 4;
+        if (h01 >= levelM) mask |= 8;
         if (mask === 0 || mask === 15) continue;
 
         const x0 = xs[ix];
@@ -180,390 +149,398 @@ function buildContourGeometry(THREE, gridX, gridZ, heights, xs, zs, levels) {
         const z1 = zs[iz + 1];
 
         const pts = [];
-        // Edge 0: bottom (00 -> 10)
         if (((mask & 1) !== 0) !== ((mask & 2) !== 0)) {
-          const t = interp(h00, h10, level);
-          pts.push([x0 + (x1 - x0) * t, z0]);
+          pts.push([x0 + (x1 - x0) * interp(h00, h10, levelM), z0]);
         }
-        // Edge 1: right (10 -> 11)
         if (((mask & 2) !== 0) !== ((mask & 4) !== 0)) {
-          const t = interp(h10, h11, level);
-          pts.push([x1, z0 + (z1 - z0) * t]);
+          pts.push([x1, z0 + (z1 - z0) * interp(h10, h11, levelM)]);
         }
-        // Edge 2: top (01 -> 11)
         if (((mask & 8) !== 0) !== ((mask & 4) !== 0)) {
-          const t = interp(h01, h11, level);
-          pts.push([x0 + (x1 - x0) * t, z1]);
+          pts.push([x0 + (x1 - x0) * interp(h01, h11, levelM), z1]);
         }
-        // Edge 3: left (00 -> 01)
         if (((mask & 1) !== 0) !== ((mask & 8) !== 0)) {
-          const t = interp(h00, h01, level);
-          pts.push([x0, z0 + (z1 - z0) * t]);
+          pts.push([x0, z0 + (z1 - z0) * interp(h00, h01, levelM)]);
         }
 
         if (pts.length >= 2) {
-          target.push(pts[0][0], yLift, pts[0][1], pts[1][0], yLift, pts[1][1]);
+          positions.push(pts[0][0], y, pts[0][1], pts[1][0], y, pts[1][1]);
         }
         if (pts.length === 4) {
-          target.push(pts[2][0], yLift, pts[2][1], pts[3][0], yLift, pts[3][1]);
+          positions.push(pts[2][0], y, pts[2][1], pts[3][0], y, pts[3][1]);
         }
       }
     }
   }
 
-  const majorGeo = new THREE.BufferGeometry();
-  majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorPositions, 3));
-
-  const minorGeo = new THREE.BufferGeometry();
-  minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorPositions, 3));
-
-  return { majorGeo, minorGeo };
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  return geo;
 }
 
 /**
- * Builds Islamabad's stylized rotated CDA sector arterial grid & WGS84 reference graticule.
+ * Extrudes the 4 clean limestone architectural plinth walls around the terrain top perimeter.
  */
-function buildRoadAndGridGeometries(THREE) {
-  const majorRoads = [];
-  const minorRoads = [];
-  const graticule = [];
+function buildPlinthWallsGeometry(THREE, proj, segs) {
+  const halfW = proj.worldWidth / 2;
+  const halfD = proj.worldDepth / 2;
+  const baseY = -SLAB_DEPTH;
+  const positions = [];
+  const normals = [];
 
-  function pushTerrainPolyline(target, points) {
-    for (let i = 0; i < points.length - 1; i += 1) {
-      const a = points[i];
-      const b = points[i + 1];
-      const ya = getTerrainHeight(a[0], a[1]) + 0.042;
-      const yb = getTerrainHeight(b[0], b[1]) + 0.042;
-      target.push(a[0], ya, a[1], b[0], yb, b[1]);
+  function addSide(samples, nx, nz) {
+    for (let i = 0; i < samples.length - 1; i += 1) {
+      const a = samples[i];
+      const b = samples[i + 1];
+      // Two triangles forming clean quad from top terrain edge down to flat plinth bottom
+      positions.push(
+        a.x, a.y, a.z,
+        a.x, baseY, a.z,
+        b.x, b.y, b.z,
+        b.x, b.y, b.z,
+        a.x, baseY, a.z,
+        b.x, baseY, b.z
+      );
+      for (let k = 0; k < 6; k += 1) {
+        normals.push(nx, 0, nz);
+      }
     }
   }
 
-  // Convert local rotated CDA sector coordinates (u, v) back to world (x, z)
-  function uvToWorld(u, v) {
-    const x = u * COS_GRID - v * SIN_GRID;
-    const z = -(u * SIN_GRID + v * COS_GRID);
-    return [x, z];
+  // South front edge (z = +halfD, x west -> east)
+  const southEdge = [];
+  for (let i = 0; i <= segs; i += 1) {
+    const x = -halfW + (proj.worldWidth * i) / segs;
+    southEdge.push({ x, z: halfD, y: proj.sampleWorldHeight(x, halfD) });
   }
+  addSide(southEdge, 0, 1);
 
-  // Stylized Islamabad E/F/G/H/I sector avenues (u along SW-NE, v along SE-NW)
-  const vAvenues = [-5.2, -3.6, -2.0, -0.4, 1.2, 2.7];
-  const uMin = -7.8;
-  const uMax = 6.2;
-  const steps = 36;
-
-  vAvenues.forEach((v, idx) => {
-    const pts = [];
-    for (let s = 0; s <= steps; s += 1) {
-      const u = uMin + ((uMax - uMin) * s) / steps;
-      pts.push(uvToWorld(u, v));
-    }
-    const isMajor = idx === 1 || idx === 3 || idx === 5;
-    pushTerrainPolyline(isMajor ? majorRoads : minorRoads, pts);
-  });
-
-  const uCrossings = [-6.8, -5.0, -3.2, -1.4, 0.4, 2.2, 4.0, 5.6];
-  const vMin = -5.6;
-  const vMax = 3.0;
-  const crossSteps = 22;
-
-  uCrossings.forEach((u, idx) => {
-    const pts = [];
-    for (let s = 0; s <= crossSteps; s += 1) {
-      const v = vMin + ((vMax - vMin) * s) / crossSteps;
-      pts.push(uvToWorld(u, v));
-    }
-    const isMajor = idx === 3 || idx === 5;
-    pushTerrainPolyline(isMajor ? majorRoads : minorRoads, pts);
-  });
-
-  // Stylized Srinagar / Murree & Islamabad Expressway corridors reaching outer zones
-  const expressway = [];
-  for (let s = 0; s <= 28; s += 1) {
-    const t = s / 28;
-    const x = 1.6 + t * 12.2;
-    const z = -1.2 + t * 14.8 + Math.sin(t * Math.PI) * 1.1;
-    expressway.push([x, z]);
+  // North back edge (z = -halfD, x east -> west)
+  const northEdge = [];
+  for (let i = segs; i >= 0; i -= 1) {
+    const x = -halfW + (proj.worldWidth * i) / segs;
+    northEdge.push({ x, z: -halfD, y: proj.sampleWorldHeight(x, -halfD) });
   }
-  pushTerrainPolyline(majorRoads, expressway);
+  addSide(northEdge, 0, -1);
 
-  const murreeRoad = [];
-  for (let s = 0; s <= 24; s += 1) {
-    const t = s / 24;
-    const x = 3.2 + t * 10.6;
-    const z = -2.8 - t * 4.4 + Math.sin(t * Math.PI) * 0.6;
-    murreeRoad.push([x, z]);
+  // East right edge (x = +halfW, z south -> north)
+  const eastEdge = [];
+  for (let i = segs; i >= 0; i -= 1) {
+    const z = -halfD + (proj.worldDepth * i) / segs;
+    eastEdge.push({ x: halfW, z, y: proj.sampleWorldHeight(halfW, z) });
   }
-  pushTerrainPolyline(majorRoads, murreeRoad);
+  addSide(eastEdge, 1, 0);
 
-  // Subtle WGS84 reference graticule lines (0.05 deg intervals across ICT)
-  for (let lng = 72.90; lng <= 73.25; lng += 0.05) {
-    const pts = [];
-    for (let lat = 33.50; lat <= 33.82; lat += 0.02) {
-      const p = projectLatLng(lat, lng);
-      pts.push([p.x, p.z]);
-    }
-    pushTerrainPolyline(graticule, pts);
+  // West left edge (x = -halfW, z north -> south)
+  const westEdge = [];
+  for (let i = 0; i <= segs; i += 1) {
+    const z = -halfD + (proj.worldDepth * i) / segs;
+    westEdge.push({ x: -halfW, z, y: proj.sampleWorldHeight(-halfW, z) });
   }
-  for (let lat = 33.52; lat <= 33.80; lat += 0.04) {
-    const pts = [];
-    for (let lng = 72.88; lng <= 73.26; lng += 0.025) {
-      const p = projectLatLng(lat, lng);
-      pts.push([p.x, p.z]);
-    }
-    pushTerrainPolyline(graticule, pts);
-  }
+  addSide(westEdge, -1, 0);
 
-  const majorGeo = new THREE.BufferGeometry();
-  majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorRoads, 3));
-
-  const minorGeo = new THREE.BufferGeometry();
-  minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorRoads, 3));
-
-  const graticuleGeo = new THREE.BufferGeometry();
-  graticuleGeo.setAttribute('position', new THREE.Float32BufferAttribute(graticule, 3));
-
-  return { majorGeo, minorGeo, graticuleGeo };
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  return geo;
 }
 
 /**
- * Low-profile architectural sector footprint blocks rendered in 1 InstancedMesh draw call.
+ * Soft museum-plinth contact shadow texture underneath the limestone slab.
  */
-function buildUrbanBlocks(THREE, isMobile) {
-  const countTarget = isMobile ? 120 : 240;
-  const blocks = [];
+function buildContactShadow(THREE, proj) {
+  const size = 256;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, size, size);
 
-  for (let i = 0; i < countTarget * 2 && blocks.length < countTarget; i += 1) {
-    const r1 = hash2D(i * 1.37 + 11, 7.13);
-    const r2 = hash2D(i * 2.19 + 5, 19.41);
-    const r3 = hash2D(i * 3.11 + 2, 31.7);
+  // Feathered rectangular architectural drop shadow
+  ctx.save();
+  ctx.filter = 'blur(20px)';
+  ctx.fillStyle = 'rgba(20, 30, 26, 0.24)';
+  ctx.fillRect(36, 36, size - 72, size - 72);
+  ctx.restore();
 
-    // Distribute inside the planned Islamabad urban grid (u: -7..5.5, v: -4.8..2.4)
-    const u = -7.0 + r1 * 12.6;
-    const v = -4.6 + r2 * 7.0;
-    const x = u * COS_GRID - v * SIN_GRID;
-    const z = -(u * SIN_GRID + v * COS_GRID);
-
-    const h = getTerrainHeight(x, z);
-    // Avoid steep Margalla slopes, Rawal Lake depression, and Shakarparian ridge
-    if (h > 1.05 || h < -0.02) continue;
-
-    const sx = 0.24 + r3 * 0.42;
-    const sz = 0.22 + hash2D(i, 41.2) * 0.36;
-    const sy = 0.08 + hash2D(i, 53.9) * 0.24;
-
-    blocks.push({ x, y: h, z, sx, sy, sz });
-  }
-
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const boxMat = new THREE.MeshStandardMaterial({
-    color: 0x16322d,
-    roughness: 0.84,
-    metalness: 0.12,
+  const tex = new THREE.CanvasTexture(c);
+  const geo = new THREE.PlaneGeometry(proj.worldWidth * 1.24, proj.worldDepth * 1.24);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
     transparent: true,
-    opacity: 0
+    depthWrite: false,
+    opacity: 0.85
   });
-
-  const mesh = new THREE.InstancedMesh(boxGeo, boxMat, blocks.length);
-  const dummy = new THREE.Object3D();
-
-  for (let i = 0; i < blocks.length; i += 1) {
-    const b = blocks[i];
-    dummy.position.set(b.x, b.y + b.sy * 0.45, b.z);
-    dummy.rotation.set(0, -GRID_ANGLE, 0);
-    dummy.scale.set(b.sx, b.sy, b.sz);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
-  }
-  mesh.instanceMatrix.needsUpdate = true;
-
-  return { mesh, boxGeo, boxMat };
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(0.32, -SLAB_DEPTH - 0.015, 0.36);
+  return { mesh, geo, mat, tex };
 }
 
-export function buildTerrainGroup(THREE, options = {}) {
-  const isMobile = Boolean(options.isMobile);
+/**
+ * Drapes real simplified OpenStreetMap roads cleanly along the exact DEM surface height.
+ */
+function buildOsmRoadLines(THREE, proj, roadArrays) {
+  const positions = [];
+  const halfW = proj.worldWidth / 2 - 0.04;
+  const halfD = proj.worldDepth / 2 - 0.04;
+
+  for (const line of roadArrays) {
+    if (!Array.isArray(line) || line.length < 2) continue;
+    for (let i = 0; i < line.length - 1; i += 1) {
+      const a = proj.projectLonLat(line[i][0], line[i][1]);
+      const b = proj.projectLonLat(line[i + 1][0], line[i + 1][1]);
+      if (
+        Math.abs(a.x) > halfW ||
+        Math.abs(a.z) > halfD ||
+        Math.abs(b.x) > halfW ||
+        Math.abs(b.z) > halfD
+      ) {
+        continue;
+      }
+      // Subdivide longer road segments so they hug terrain slopes smoothly
+      const dist = Math.hypot(b.x - a.x, b.z - a.z);
+      const steps = Math.max(1, Math.min(8, Math.ceil(dist / 0.45)));
+      for (let s = 0; s < steps; s += 1) {
+        const t0 = s / steps;
+        const t1 = (s + 1) / steps;
+        const x0 = a.x + (b.x - a.x) * t0;
+        const z0 = a.z + (b.z - a.z) * t0;
+        const x1 = a.x + (b.x - a.x) * t1;
+        const z1 = a.z + (b.z - a.z) * t1;
+        const y0 = proj.sampleWorldHeight(x0, z0) + 0.022;
+        const y1 = proj.sampleWorldHeight(x1, z1) + 0.022;
+        positions.push(x0, y0, z0, x1, y1, z1);
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  return geo;
+}
+
+/**
+ * Builds the real OpenStreetMap Rawal Lake water surface polygon on the DEM basin.
+ */
+function buildRawalLakeMeshes(THREE, proj, waterPolygons) {
+  const meshes = [];
+  const disposables = [];
+  if (!Array.isArray(waterPolygons) || waterPolygons.length === 0) {
+    return { meshes, disposables };
+  }
+
+  const waterMat = new THREE.MeshStandardMaterial({
+    color: 0x7699a6,
+    roughness: 0.42,
+    metalness: 0.04
+  });
+  disposables.push(waterMat);
+
+  for (const ring of waterPolygons) {
+    if (!Array.isArray(ring) || ring.length < 4) continue;
+    const shape = new THREE.Shape();
+    let elevSum = 0;
+    let validPts = 0;
+
+    for (let i = 0; i < ring.length; i += 1) {
+      const p = proj.projectPointToSurface(ring[i][0], ring[i][1]);
+      // Shape lives in XY (+Z normal); use (x, -z) and rotateX(-PI/2) so normal points +Y and shape Y maps to +Z
+      if (i === 0) shape.moveTo(p.x, -p.z);
+      else shape.lineTo(p.x, -p.z);
+      elevSum += p.y;
+      validPts += 1;
+    }
+
+    if (validPts < 4) continue;
+    const geo = new THREE.ShapeGeometry(shape, 1);
+    geo.rotateX(-Math.PI / 2);
+    const avgY = elevSum / validPts;
+    const mesh = new THREE.Mesh(geo, waterMat);
+    mesh.position.y = avgY + 0.02;
+    meshes.push(mesh);
+    disposables.push(geo);
+  }
+
+  return { meshes, disposables, waterMat };
+}
+
+/**
+ * Builds the complete architectural scale model group from real SRTM DEM + OSM vectors.
+ */
+export function buildArchitecturalTerrain(THREE, dem, vectors, options = {}) {
+  const isLowTier = Boolean(options.isLowTier);
+  const proj = createTerrainProjection(dem);
   const group = new THREE.Group();
   const disposables = [];
 
-  const segX = isMobile ? 64 : 112;
-  const segZ = isMobile ? 64 : 112;
+  const segs = isLowTier ? 64 : 128;
+  const topGeo = new THREE.PlaneGeometry(proj.worldWidth, proj.worldDepth, segs, segs);
+  topGeo.rotateX(-Math.PI / 2);
 
-  const planeGeo = new THREE.PlaneGeometry(TERRAIN_W, TERRAIN_D, segX, segZ);
-  planeGeo.rotateX(-Math.PI / 2);
+  const posAttr = topGeo.attributes.position;
+  const colors = new Float32Array(posAttr.count * 3);
 
-  const pos = planeGeo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
-  const heights = new Float32Array((segX + 1) * (segZ + 1));
-  const xs = new Float32Array(segX + 1);
-  const zs = new Float32Array(segZ + 1);
+  // Architectural limestone & botanical sage palette driven strictly by real elevation (meters)
+  const cValley = new THREE.Color(0xe3e0d3);   // 406m–500m Soan valley floor
+  const cPlain = new THREE.Color(0xebe8dc);    // 500m–610m Islamabad urban plain
+  const cFoot = new THREE.Color(0xcbd4c0);     // 610m–780m Margalla foothills
+  const cSlope = new THREE.Color(0xa2b598);    // 780m–1120m mid Margalla ridge
+  const cCrest = new THREE.Color(0x7b9475);    // 1120m–1571m upper Pir Sohawa peaks
+  const tmp = new THREE.Color();
 
-  const cLake = new THREE.Color(0x0c2e2e);
-  const cPlain = new THREE.Color(0x16332e);
-  const cFoothill = new THREE.Color(0x254b42);
-  const cRidge = new THREE.Color(0x3f7364);
-  const cPeak = new THREE.Color(0x66a895);
-  const tempColor = new THREE.Color();
+  for (let i = 0; i < posAttr.count; i += 1) {
+    const x = posAttr.getX(i);
+    const z = posAttr.getZ(i);
+    const u = x / proj.worldWidth + 0.5;
+    const v = z / proj.worldDepth + 0.5;
+    const elevM = proj.sampleMetersByUV(u, v);
+    const y = proj.metersToWorldY(elevM);
+    posAttr.setY(i, y);
 
-  for (let iz = 0; iz <= segZ; iz += 1) {
-    const zVal = -TERRAIN_D / 2 + (TERRAIN_D * iz) / segZ + TERRAIN_OFFSET_Z;
-    zs[iz] = zVal;
-  }
-  for (let ix = 0; ix <= segX; ix += 1) {
-    const xVal = -TERRAIN_W / 2 + (TERRAIN_W * ix) / segX + TERRAIN_OFFSET_X;
-    xs[ix] = xVal;
-  }
-
-  for (let i = 0; i < pos.count; i += 1) {
-    const wx = pos.getX(i) + TERRAIN_OFFSET_X;
-    const wz = pos.getZ(i) + TERRAIN_OFFSET_Z;
-    const wy = getTerrainHeight(wx, wz);
-
-    pos.setXYZ(i, wx, wy, wz);
-    heights[i] = wy;
-
-    // Elevation-driven nocturnal cartographic shading
-    if (wy < 0.02) {
-      tempColor.copy(cLake);
-    } else if (wy < 0.75) {
-      tempColor.copy(cPlain).lerp(cFoothill, wy / 0.75);
-    } else if (wy < 2.4) {
-      tempColor.copy(cFoothill).lerp(cRidge, (wy - 0.75) / 1.65);
+    if (elevM < 500) {
+      tmp.copy(cValley).lerp(cPlain, Math.max(0, (elevM - 406) / 94));
+    } else if (elevM < 610) {
+      tmp.copy(cPlain).lerp(cFoot, (elevM - 500) / 110 * 0.25);
+    } else if (elevM < 780) {
+      tmp.copy(cPlain).lerp(cFoot, 0.25 + ((elevM - 610) / 170) * 0.75);
+    } else if (elevM < 1120) {
+      tmp.copy(cFoot).lerp(cSlope, (elevM - 780) / 340);
     } else {
-      tempColor.copy(cRidge).lerp(cPeak, Math.min(1, (wy - 2.4) / 2.6));
+      tmp.copy(cSlope).lerp(cCrest, Math.min(1, (elevM - 1120) / 451));
     }
 
-    colors[i * 3] = tempColor.r;
-    colors[i * 3 + 1] = tempColor.g;
-    colors[i * 3 + 2] = tempColor.b;
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
   }
 
-  planeGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  planeGeo.computeVertexNormals();
+  topGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  topGeo.computeVertexNormals();
 
-  const terrainMat = new THREE.MeshStandardMaterial({
+  const topMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.9,
-    metalness: 0.06,
-    transparent: true,
-    opacity: 0
+    metalness: 0.0
   });
+  const topMesh = new THREE.Mesh(topGeo, topMat);
+  topMesh.receiveShadow = !isLowTier;
+  topMesh.castShadow = !isLowTier;
+  group.add(topMesh);
+  disposables.push(topGeo, topMat);
 
-  const terrainMesh = new THREE.Mesh(planeGeo, terrainMat);
-  group.add(terrainMesh);
-  disposables.push(planeGeo, terrainMat);
-
-  // Rawal Lake subtle water plane inside the carved southeast basin
-  const lakeGeo = new THREE.CircleGeometry(2.35, 32);
-  lakeGeo.rotateX(-Math.PI / 2);
-  const lakeMat = new THREE.MeshStandardMaterial({
-    color: 0x0b3133,
-    roughness: 0.24,
-    metalness: 0.25,
-    transparent: true,
-    opacity: 0
+  // Solid limestone architectural plinth walls
+  const wallsGeo = buildPlinthWallsGeometry(THREE, proj, segs);
+  const wallsMat = new THREE.MeshStandardMaterial({
+    color: 0xd6d7cb,
+    roughness: 0.92,
+    metalness: 0.0
   });
-  const lakeMesh = new THREE.Mesh(lakeGeo, lakeMat);
-  lakeMesh.position.set(5.55, -0.09, -0.92);
-  lakeMesh.scale.set(1.12, 1, 0.72);
-  group.add(lakeMesh);
-  disposables.push(lakeGeo, lakeMat);
+  const wallsMesh = new THREE.Mesh(wallsGeo, wallsMat);
+  wallsMesh.castShadow = !isLowTier;
+  wallsMesh.receiveShadow = !isLowTier;
+  group.add(wallsMesh);
+  disposables.push(wallsGeo, wallsMat);
 
-  // Real marching-squares contour lines extracted from the elevation field
-  const contourLevels = [
-    0.15, 0.35, 0.6, 0.9, 1.25, 1.65, 2.05, 2.5, 2.95, 3.45, 3.95, 4.45, 4.95
-  ];
-  const { majorGeo, minorGeo } = buildContourGeometry(
-    THREE,
-    segX,
-    segZ,
-    heights,
-    xs,
-    zs,
-    contourLevels
+  // Thin crisp architectural trim rule along bottom plinth edge
+  const trimGeo = new THREE.EdgesGeometry(
+    new THREE.BoxGeometry(proj.worldWidth, 0.02, proj.worldDepth)
   );
-
-  const majorContourMat = new THREE.LineBasicMaterial({
-    color: 0x7fd4ba,
+  const trimMat = new THREE.LineBasicMaterial({
+    color: 0xb9bcb0,
     transparent: true,
-    opacity: 0
+    opacity: 0.65
   });
-  const minorContourMat = new THREE.LineBasicMaterial({
-    color: 0x457869,
+  const trimLine = new THREE.LineSegments(trimGeo, trimMat);
+  trimLine.position.y = -SLAB_DEPTH;
+  group.add(trimLine);
+  disposables.push(trimGeo, trimMat);
+
+  // Contact shadow plane on the exhibition ground
+  const shadow = buildContactShadow(THREE, proj);
+  group.add(shadow.mesh);
+  disposables.push(shadow.geo, shadow.mat, shadow.tex);
+
+  // Real SRTM marching-squares elevation contours (every 100m on desktop, 200m on mobile)
+  const contourLevels = isLowTier
+    ? [600, 800, 1000, 1200, 1400]
+    : [550, 650, 750, 850, 950, 1050, 1150, 1250, 1350, 1450];
+  const contourGeo = buildRealContourGeometry(THREE, proj, isLowTier ? 2 : 1, contourLevels);
+  const contourMat = new THREE.LineBasicMaterial({
+    color: 0x778976,
     transparent: true,
-    opacity: 0
+    opacity: 0.34
   });
+  group.add(new THREE.LineSegments(contourGeo, contourMat));
+  disposables.push(contourGeo, contourMat);
 
-  group.add(new THREE.LineSegments(majorGeo, majorContourMat));
-  group.add(new THREE.LineSegments(minorGeo, minorContourMat));
-  disposables.push(majorGeo, minorGeo, majorContourMat, minorContourMat);
+  // Real OpenStreetMap Rawal Lake polygon & simplified major road vectors
+  let majorRoadMat = null;
+  let primaryRoadMat = null;
+  let waterMat = null;
 
-  // Stylized Islamabad sector arterials & WGS84 graticule
-  const roads = buildRoadAndGridGeometries(THREE);
-  const majorRoadMat = new THREE.LineBasicMaterial({
-    color: 0x8bdcc0,
-    transparent: true,
-    opacity: 0
-  });
-  const minorRoadMat = new THREE.LineBasicMaterial({
-    color: 0x4b7e70,
-    transparent: true,
-    opacity: 0
-  });
-  const graticuleMat = new THREE.LineBasicMaterial({
-    color: 0x325e53,
-    transparent: true,
-    opacity: 0
-  });
+  if (vectors) {
+    const lake = buildRawalLakeMeshes(THREE, proj, vectors.water_polygons);
+    waterMat = lake.waterMat || null;
+    for (const m of lake.meshes) group.add(m);
+    disposables.push(...lake.disposables);
 
-  group.add(new THREE.LineSegments(roads.majorGeo, majorRoadMat));
-  group.add(new THREE.LineSegments(roads.minorGeo, minorRoadMat));
-  group.add(new THREE.LineSegments(roads.graticuleGeo, graticuleMat));
-  disposables.push(
-    roads.majorGeo,
-    roads.minorGeo,
-    roads.graticuleGeo,
-    majorRoadMat,
-    minorRoadMat,
-    graticuleMat
-  );
+    const majorGeo = buildOsmRoadLines(THREE, proj, vectors.major_roads || []);
+    majorRoadMat = new THREE.LineBasicMaterial({
+      color: 0x535d53,
+      transparent: true,
+      opacity: 0.72
+    });
+    group.add(new THREE.LineSegments(majorGeo, majorRoadMat));
+    disposables.push(majorGeo, majorRoadMat);
 
-  // Subtle architectural urban sector blocks
-  const urban = buildUrbanBlocks(THREE, isMobile);
-  group.add(urban.mesh);
-  disposables.push(urban.boxGeo, urban.boxMat);
-
-  let contourBoost = 1;
-
-  function applyOpacities(revealProgress) {
-    const t = Math.max(0, Math.min(1, revealProgress));
-    const ease = 1 - Math.pow(1 - t, 3);
-    const lineEase = smoothstep(0.15, 0.95, t);
-
-    terrainMat.opacity = ease;
-    lakeMat.opacity = ease * 0.94;
-    urban.boxMat.opacity = smoothstep(0.28, 1.0, t) * 0.95;
-    majorContourMat.opacity = lineEase * Math.min(0.92, 0.72 * contourBoost);
-    minorContourMat.opacity = lineEase * Math.min(0.62, 0.38 * contourBoost);
-    majorRoadMat.opacity = smoothstep(0.32, 1.0, t) * 0.56;
-    minorRoadMat.opacity = smoothstep(0.38, 1.0, t) * 0.30;
-    graticuleMat.opacity = smoothstep(0.2, 0.9, t) * Math.min(0.62, 0.32 * contourBoost);
+    if (!isLowTier) {
+      const primaryGeo = buildOsmRoadLines(THREE, proj, vectors.primary_roads || []);
+      primaryRoadMat = new THREE.LineBasicMaterial({
+        color: 0x899286,
+        transparent: true,
+        opacity: 0.42
+      });
+      group.add(new THREE.LineSegments(primaryGeo, primaryRoadMat));
+      disposables.push(primaryGeo, primaryRoadMat);
+    }
   }
 
-  function setContourBoost(boost) {
-    contourBoost = boost;
+  // Compute exact 3D bounding box for camera framing
+  const bounds = new THREE.Box3(
+    new THREE.Vector3(-proj.worldWidth / 2, -SLAB_DEPTH, -proj.worldDepth / 2),
+    new THREE.Vector3(proj.worldWidth / 2, proj.metersToWorldY(proj.maxM) + 0.55, proj.worldDepth / 2)
+  );
+
+  function setExhibitTheme(mode) {
+    const isDark = mode === 'dark';
+    // Keep limestone plinth walls clearly articulated against both ivory paper and deep forest table
+    wallsMat.color.setHex(isDark ? 0xaeb4a8 : 0xd6d7cb);
+    trimMat.color.setHex(isDark ? 0xd2d8cc : 0xb5b8ac);
+    shadow.mat.opacity = isDark ? 0.42 : 0.74;
+    contourMat.color.setHex(isDark ? 0x688270 : 0x738672);
+    contourMat.opacity = isDark ? 0.36 : 0.34;
+    if (majorRoadMat) {
+      majorRoadMat.color.setHex(isDark ? 0x4e5950 : 0x535d53);
+    }
+    if (primaryRoadMat) {
+      primaryRoadMat.color.setHex(isDark ? 0x7a857b : 0x828c80);
+    }
+    if (waterMat) {
+      waterMat.color.setHex(isDark ? 0x6c909d : 0x7699a6);
+    }
   }
 
   function dispose() {
-    for (let i = 0; i < disposables.length; i += 1) {
-      if (typeof disposables[i].dispose === 'function') {
-        disposables[i].dispose();
-      }
+    for (const d of disposables) {
+      if (d && typeof d.dispose === 'function') d.dispose();
     }
   }
 
   return {
     group,
-    updateReveal: applyOpacities,
-    setContourBoost,
+    projection: proj,
+    bounds,
+    setExhibitTheme,
     dispose
   };
 }
