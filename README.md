@@ -2,12 +2,17 @@
 
 Interactive Web GIS application for exploring source-checked hospital locations across Islamabad Capital Territory (ICT), Pakistan.
 
-- **Live Production Website (Vercel):** https://islamabad-hospital-explorer.vercel.app/
+- **Live Landing Page (Three.js 3D):** https://islamabad-hospital-explorer.vercel.app/
+- **Live Interactive Map Explorer:** https://islamabad-hospital-explorer.vercel.app/explore/
 - **GitHub Repository:** https://github.com/AlleyNawaz/islamabad-hospital-explorer
 
-![Islamabad Hospital Explorer desktop view showing PIMS details panel and unobstructed map popup](./docs/screenshots/03-popup-and-details-desktop.png)
+![Islamabad Hospital Explorer Three.js 3D landing page showing sculpted Margalla Hills terrain and 23 projected hospital beacons](./docs/screenshots/00-landing-hero-desktop.png)
 
 ### Visual Gallery (Live Production Screenshots)
+
+| 3D Relief Corridor & Sector Focus (`/`) | Explorer Desktop Details & Map (`/explore/`) |
+|---|---|
+| ![3D Islamabad corridor with interactive medical beacons](./docs/screenshots/00b-landing-connected-desktop.png) | ![Desktop details panel and map popup](./docs/screenshots/03-popup-and-details-desktop.png) |
 
 | Desktop Overview (23 Verified ICT Hospitals) | Dark Canvas & Basemap Switcher |
 |---|---|
@@ -25,10 +30,15 @@ This repository implements the approved academic proposal **Islamabad Hospitals*
 
 ## Implemented Features
 
-### Core Course Requirements (P0)
-- Semantic HTML5 dashboard layout (`index.html`) and responsive CSS3 design system (`css/style.css`, Inter typography with system fallback, Light and Dark appearance)
+### Interactive Three.js 3D Landing Page (`/`)
+- Dedicated editorial homepage (`index.html`, `landing/`) built with pinned local Three.js 0.175 ES modules (loaded only on `/`, keeping `/explore/` lean)
+- Sculpted stylized Islamabad topographic relief with Margalla Hills elevation contours (marching-squares isolines), rotated CDA sector arterials, Rawal Lake basin, and all **23 verified ICT hospitals** projected from `/data/hospitals.geojson` via local WGS84 tangent-plane projection
+- Scroll-linked damped camera choreography across 8 narrative sections, interactive 3D marker click inspection, regional camera focus controls, visible Pause/Resume motion toggle, `prefers-reduced-motion` support, and a static topographic SVG fallback when WebGL or JavaScript is unavailable
+
+### Core Course Requirements (`/explore/`, P0)
+- Semantic HTML5 dashboard layout (`explore/index.html`) and responsive CSS3 design system (`css/style.css`, Inter typography with system fallback, Light and Dark appearance) with direct **Home** navigation back to `/`
 - Interactive Islamabad basemap initialized before any hospital data request (`js/map.js`), with live switcher between Clean Map (muted English-labeled Esri World Topo), standard OpenStreetMap tiles, and Dark Canvas, preserving OpenStreetMap attribution
-- Explicit **Load hospitals** button bound via jQuery `.on('click', ...)` triggering asynchronous `$.ajax()` GET to `./data/hospitals.geojson` without page refresh (`js/data.js`, `js/main.js`)
+- Explicit **Load hospitals** button bound via jQuery `.on('click', ...)` triggering asynchronous `$.ajax()` GET to `/data/hospitals.geojson` without page refresh (`js/data.js`, `js/main.js`)
 - Atomic client-side and build-time GeoJSON validation (`scripts/validate-data.mjs`, `js/data.js`)
 - Source-checked RFC 7946 GeoJSON dataset of **23 hospitals** inside Islamabad Capital Territory (`10 Public`, `12 Private`, `1 Unknown`) with OpenStreetMap object references (`data/hospitals.geojson`, `data/SOURCES.md`)
 - Bespoke SVG medical-cross hospital pin markers (`js/icons.js`: teal shield pin = Public, blue ringed-cross pin = Private, slate diamond pin = Unknown) and safe DOM popups (`document.createElement` + `textContent`)
@@ -49,8 +59,9 @@ This repository implements the approved academic proposal **Islamabad Hospitals*
 
 ## Technology Stack
 
-- **HTML5 & CSS3:** Semantic landmarks, responsive CSS Grid, Light/Dark custom properties, WCAG AA color contrast
-- **JavaScript (ES6+):** Seven modular IIFE files (`config.js`, `icons.js`, `data.js`, `distance.js`, `map.js`, `ui.js`, `main.js`) under `window.IslamabadHospitals`
+- **HTML5 & CSS3:** Semantic landmarks, responsive CSS Grid, custom properties, WCAG AA color contrast across `/` and `/explore/`
+- **Three.js 0.175.0 (ES modules, vendored):** Interactive 3D relief scene, marching-squares contours, and instanced hospital markers on `/` only
+- **JavaScript (ES6+):** Modular landing scripts (`landing/*.js`) and seven explorer IIFE modules (`js/*.js`) under `window.IslamabadHospitals`
 - **jQuery 3.8.0 (full build, vendored):** DOM events and `$.ajax()` JSON loading
 - **Leaflet 1.9.4 (vendored):** Interactive Web Mercator map, `L.geoJSON()`, custom SVG pin markers, popups, metric scale bar
 - **GeoJSON (RFC 7946):** External WGS84 `[longitude, latitude]` hospital dataset
@@ -78,8 +89,18 @@ Open `http://127.0.0.1:8000/` (or `http://localhost:8000/`) in your browser.
 
 ```text
 islamabad-hospital-explorer/
-  index.html                  # Semantic HTML5 application shell
-  css/style.css               # Responsive cartographic dashboard styles
+  index.html                  # Three.js interactive landing page (/)
+  explore/
+    index.html                # Interactive Leaflet Web GIS explorer (/explore/)
+  landing/
+    styles.css                # Nocturnal cartographic landing design system
+    terrain.js                # Stylized Islamabad relief, contours, sector grid, projection
+    markers.js                # Instanced 3D hospital beacons from /data/hospitals.geojson
+    camera.js                 # Scroll-linked damped camera rig and region overrides
+    scene.js                  # Three.js renderer, lighting, raycasting, fallback lifecycle
+    animations.js             # Scroll reveals, capability index, mobile nav, motion toggle
+    main.js                   # Progressive landing entrypoint and 3D marker inspector
+  css/style.css               # Responsive cartographic dashboard styles for /explore/
   js/
     config.js                 # Map defaults, multi-basemap catalog, ICT bounds, UI copy
     icons.js                  # Zero-dependency inline SVG icon and medical pin factory
